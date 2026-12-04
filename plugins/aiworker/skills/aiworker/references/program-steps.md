@@ -876,7 +876,7 @@ Calls the API of the task's site directly, with no browser and no page: address,
 | `fallback` | s | Резервная цена — e.g. `{{tpl.price}}` |
 | `minimum` | s | Минимальная цена проекта |
 | `rule` | choice | Правило цены — e.g. `median` — one of: `median` (Медиана (по умолчанию)), `budget` (Бюджет проекта) |
-| `statistic` | choice | Цена по видимым ставкам — one of: `` (Медиана), `average` (Средняя (не выше бюджета проекта из-за отдельных высоких ставок)) |
+| `statistic` | choice | Цена по видимым ставкам — one of: `` (Медиана), `average` (Средняя (предел — большее из бюджета и медианы; учитывается минимум формы)) |
 | `price_into` | s | Save to variable — e.g. `fh_price` |
 | `days_into` | s | Save to variable — e.g. `fh_days` |
 | `into` | s | Save to variable — e.g. `fh_bid_pricing` |
@@ -1318,7 +1318,7 @@ Google quota: channels / videos / playlistItems / commentThreads — 1 unit a re
 | `contains_synthetic_media` | b | Contains synthetic or altered content |
 | `category_id` | s | YouTube category ID (optional) |
 | `publish_at` | s | Запланировать (дата и время, необязательно; только private) — e.g. `2026-12-01T16:00:00Z` |
-| `playlist_id` | s | ID плейлиста YouTube (необязательно) — e.g. `PLxxxxxxxxxxxxxxxx` |
+| `playlist_id` | s | YouTube playlist ID (optional) — e.g. `PLxxxxxxxxxxxxxxxx` |
 | `add_to_playlist` | b | Add to the task or connection playlist |
 | `cover_url` | s | Cover URL (empty uses the video cover) — e.g. `{{video.cover_url}}` |
 | `caption_content` | t | SRT or WebVTT subtitles (optional) |
@@ -1703,7 +1703,7 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 | `character_image_route` | choice | How to draw character frames — e.g. `any` — one of: `any` (Like the other pictures of the step), `codex_only` (Codex only, no paid API: wait in its queue) |
 | `character_queue_minutes` | n | Minutes to wait in the Codex queue per picture — e.g. `20` |
 | `cover` | choice | Video cover — one of: `` (None), `frame` (Best video frame), `ai` (Generate an AI image), `url` (Image from URL) |
-| `fact_check` | choice | Headline check against the source — e.g. `off` — one of: `off` (Disabled), `on` (On: the title, cover and hook are compared with the text; on an error the video is not built) |
+| `fact_check` | choice | Headline check against the source — e.g. `off` — one of: `off` (Disabled), `on` (On: the script, title, cover and hook are compared with the source and repaired once; remarks go to the log and do not stop the video) |
 | `check_headline_quotes` | b | Check that the headline follows from the quotes |
 | `fact_source` | t | Source text for the check — e.g. `{{item.data.article_text}}` |
 | `fact_title` | s | Video title to check |

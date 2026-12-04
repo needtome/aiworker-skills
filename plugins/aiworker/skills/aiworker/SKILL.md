@@ -350,7 +350,7 @@ Platform admins on the platform MCP connection may pass `tenant_id` to `browser_
 **Browser extensions and video recording (card 2805; paid AI-employee plans only).** On a free or website-chat-only
 account `browser_extensions_install`, `video_recording_guide`, `browser_open {attach:"recorder_capture"}` and every
 `browser_command` `recording_*` answer error «plan» with `pricing_url` and `plans_url`: tell the owner it needs a paid
-AI-employee plan (Mini and above) and give both links.
+AI-employee plan starting with Constructor and give both links.
 
 - **Install the extensions.** Ask the owner which browser first (Chrome, Edge, Brave, Opera, Yandex Browser or Firefox;
   Safari is not supported), then call `browser_extensions_install {"browser":"edge"}` and walk him through its steps one at
