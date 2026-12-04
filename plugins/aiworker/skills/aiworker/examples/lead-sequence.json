@@ -1,0 +1,45 @@
+{
+  "format": "aiworker.bundle/1",
+  "items": [
+    {
+      "kind": "task",
+      "ref": "sequence1",
+      "data": {
+        "kind": "web",
+        "name": "Imported lead sequence",
+        "goal": "Review and configure this lead sequence for the receiving account.",
+        "targets": [],
+        "mode": "draft",
+        "every_minutes": 0,
+        "lead_sequence": {
+          "sources": ["web_chat", "audience", "crm"],
+          "stop_topics": ["unsubscribe", "complaint"],
+          "stages": {
+            "qualification": {
+              "label": "Qualification",
+              "instruction": "Check fit against the owner's criteria and prepare a draft for review.",
+              "template_text": "Would an overview of the service be useful?",
+              "channel": "manual",
+              "delay_minutes": 0,
+              "condition": "Continue only after the owner reviews the draft.",
+              "mode": "draft_only",
+              "approver_role": "stage_approver",
+              "ab_enabled": false,
+              "ab_min_per_variant": 20
+            }
+          },
+          "outcomes": ["replied", "qualified", "meeting_booked", "won", "lost", "opt_out", "complaint"],
+          "metrics": [
+            {"key": "reply_rate", "label": "Reply rate"},
+            {"key": "meeting_booked_rate", "label": "Meeting booked rate"},
+            {"key": "won_rate", "label": "Won rate"},
+            {"key": "stop_rate", "label": "Stop rate"}
+          ],
+          "examples": [
+            {"name": "generic_positive_reply", "input": "Could you send the overview?", "expected_outcome": "replied"}
+          ]
+        }
+      }
+    }
+  ]
+}

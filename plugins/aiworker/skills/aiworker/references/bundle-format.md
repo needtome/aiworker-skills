@@ -57,6 +57,7 @@
 | `program` | object | optional exact scenario, see `program-steps.md`. Usually leave it out: AI Worker writes it |
 | `manual_program` | bool | the program is hand-made: AI Worker's AI never rewrites it |
 | `secret_names` | string[] | names of keys the program uses as `{{secret.NAME}}`; the owner enters values after import |
+| `lead_sequence` | object | portable lead-autopilot stages and rules; imports as a draft with every stage `draft_only`; see `lead-autopilot.md` |
 
 After import, started (the default through MCP and the API, «Сразу запустить» in the panel): with `program` the task
 is switched on and runs; without it AI Worker's AI explores the sites, writes the scenario and runs the task. Not started

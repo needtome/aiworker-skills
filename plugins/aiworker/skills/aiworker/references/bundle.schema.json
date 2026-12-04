@@ -226,6 +226,31 @@
                                                     "type": "object",
                                                     "properties": {
                                                         "type": {
+                                                            "const": "youtube_video"
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "maxLength": 120
+                                                        },
+                                                        "url": {
+                                                            "type": "string",
+                                                            "pattern": "^https?://"
+                                                        },
+                                                        "embedding_model": {
+                                                            "enum": [
+                                                                "bge-m3"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "type",
+                                                        "url"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "type": {
                                                             "enum": [
                                                                 "site",
                                                                 "url",
@@ -633,6 +658,31 @@
                                                     "required": [
                                                         "type",
                                                         "content"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "type": {
+                                                            "const": "youtube_video"
+                                                        },
+                                                        "name": {
+                                                            "type": "string",
+                                                            "maxLength": 120
+                                                        },
+                                                        "url": {
+                                                            "type": "string",
+                                                            "pattern": "^https?://"
+                                                        },
+                                                        "embedding_model": {
+                                                            "enum": [
+                                                                "bge-m3"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "type",
+                                                        "url"
                                                     ]
                                                 },
                                                 {
@@ -1173,6 +1223,12 @@
                                                 "maximum": 10000,
                                                 "description": "external effects per calendar day in the tenant timezone; 0 disables the limit, and is the target after warm-up"
                                             },
+                                            "max_actions_per_month": {
+                                                "type": "integer",
+                                                "minimum": 0,
+                                                "maximum": 100000,
+                                                "description": "external effects per calendar month in the account timezone (a site quota); when used up the task waits for the 1st and prepares no drafts; 0 disables"
+                                            },
                                             "min_interval_minutes": {
                                                 "type": "integer",
                                                 "minimum": 0,
@@ -1204,14 +1260,40 @@
                                                 "type": "integer",
                                                 "minimum": 0,
                                                 "maximum": 50,
-                                                "default": 20,
-                                                "description": "during warm-up, add a stable pseudo-random 0..percent extension to min_interval_minutes; 0 disables jitter"
+                                                "default": 0,
+                                                "description": "add a stable pseudo-random 0..percent extension to min_interval_minutes; 0 disables jitter"
+                                            },
+                                            "hours_tz": {
+                                                "type": "string",
+                                                "maxLength": 100,
+                                                "description": "IANA timezone for hours_from/hours_to; empty uses the worker or account timezone"
+                                            },
+                                            "source_sheet_mark": {
+                                                "type": "string",
+                                                "maxLength": 80,
+                                                "description": "column label written as 1 on the source task sheet after a confirmed chained send"
                                             },
                                             "event_max_age_minutes": {
                                                 "type": "integer",
                                                 "minimum": 0,
                                                 "maximum": 40320,
                                                 "description": "queued webhook/trigger event age; older events are skipped as expired; 0 disables expiry"
+                                            },
+                                            "event_pick": {
+                                                "enum": [
+                                                    "order",
+                                                    "best"
+                                                ],
+                                                "default": "order",
+                                                "description": "queued event selection; best sorts by payload.interest descending, then newest first"
+                                            },
+                                            "human_pacing": {
+                                                "enum": [
+                                                    "auto",
+                                                    "on",
+                                                    "off"
+                                                ],
+                                                "description": "pauses of 1–3 s between page actions: auto (default) by the site — on for social networks, messengers and seafarer resume sites, off for own panels and ordinary forms"
                                             },
                                             "over_limit": {
                                                 "enum": [
@@ -1274,7 +1356,7 @@
                                     },
                                     "program": {
                                         "type": "object",
-                                        "description": "optional scenario: {start_url?, steps:[{op, …}]}; ops: use, collection_algorithm, goto, back, reload, check_auth, page_state, dismiss, click, click_text, type, set_value, clear, select, check, press, hover, mouse, scroll, wait, wait_until, get, extract, extract_list, feed, fetch, api, tgstat, telemetr, apify, json_list, storage_get, open_tab, close_tab, download, upload, screenshot, tg_join, tg_fetch, tg_search, tg_send, tg_discover, add_target, audience_fetch, youtube, for_each, if, repeat, break, try, call, jump, pause, stop, set, calc, regex, date, match, filter, dedupe, push, keep, decide, persona_reply, ai, save, notify, agent, persona_audit, audience_rows, demo_chat, email_send. Account values use {{account.NAME}}; profile values use {{company.name}}, {{company.site}}, {{company.email}}, {{owner.name}}; API keys remain {{secret.NAME}}. Without a program the AI writes it.",
+                                        "description": "optional scenario: {start_url?, steps:[{op, …}]}; ops: use, collection_algorithm, site_read, email_listing_renewal, site_write, web_mentions, web_search, goto, back, reload, check_auth, page_state, stripe_setup, await_user, ask_owner, auth_check, site_lookup, crewell_search, page_html, watchdog, dismiss, dismiss_overlays, click, click_text, type, set_value, clear, select, check, press, hover, mouse, scroll, wait, wait_until, get, publication_match, publication_fail, publication_readback, publication_diagnostics, extract, extract_list, video_ideas_validate, feed, fetch, api, currency_rates, freelancehunt_bid_pricing, tgstat, telemetr, apify, json_list, storage_get, open_tab, close_tab, download, upload, screenshot, coremind_fetch, image_generate, replicate_run, video_generate, video_talking, together_run, video_from_text, video_compose, video_broll, carousel_render, image_from_reference, tg_join, tg_fetch, tg_search, tg_send, tg_post, tg_admin_channels, tg_discover, add_target, audience_fetch, youtube, youtube_upload, instagram_publish, threads_publish, tiktok_publish, youtube_comments_collect, comment_gate, telegram_discussion_comments_read, youtube_comment_reply, linkedin_post, youtube_transcript, transcribe, phone_publish, phone_recipe, phone_read, threads_comments_read, threads_reply_post, threads_phone_follow, threads_phone_bio, for_each, if, router, repeat, break, try, call, jump, pause, stop, hold, resolve_site_hold, set, calc, regex, date, match, filter, dedupe, push, keep, data_store, decide, classify, platform_policy_check, persona_reply, ai, ai_fill_form, dialog_inbound, dialog_unread_check, save, notify, agent, persona_audit, audience_rows, vault_generate_password, vault_fill_login, await_owner, email_confirm_wait, await_email, audience_row_status, demo_chat, email_send, email, microsoft_meeting. Account values use {{account.NAME}}; profile values use {{company.name}}, {{company.site}}, {{company.email}}, {{owner.name}}; API keys remain {{secret.NAME}}. Without a program the AI writes it.",
                                         "properties": {
                                             "start_url": {
                                                 "type": "string"
@@ -1291,12 +1373,26 @@
                                                             "enum": [
                                                                 "use",
                                                                 "collection_algorithm",
+                                                                "site_read",
+                                                                "email_listing_renewal",
+                                                                "site_write",
+                                                                "web_mentions",
+                                                                "web_search",
                                                                 "goto",
                                                                 "back",
                                                                 "reload",
                                                                 "check_auth",
                                                                 "page_state",
+                                                                "stripe_setup",
+                                                                "await_user",
+                                                                "ask_owner",
+                                                                "auth_check",
+                                                                "site_lookup",
+                                                                "crewell_search",
+                                                                "page_html",
+                                                                "watchdog",
                                                                 "dismiss",
+                                                                "dismiss_overlays",
                                                                 "click",
                                                                 "click_text",
                                                                 "type",
@@ -1311,11 +1407,18 @@
                                                                 "wait",
                                                                 "wait_until",
                                                                 "get",
+                                                                "publication_match",
+                                                                "publication_fail",
+                                                                "publication_readback",
+                                                                "publication_diagnostics",
                                                                 "extract",
                                                                 "extract_list",
+                                                                "video_ideas_validate",
                                                                 "feed",
                                                                 "fetch",
                                                                 "api",
+                                                                "currency_rates",
+                                                                "freelancehunt_bid_pricing",
                                                                 "tgstat",
                                                                 "telemetr",
                                                                 "apify",
@@ -1326,16 +1429,48 @@
                                                                 "download",
                                                                 "upload",
                                                                 "screenshot",
+                                                                "coremind_fetch",
+                                                                "image_generate",
+                                                                "replicate_run",
+                                                                "video_generate",
+                                                                "video_talking",
+                                                                "together_run",
+                                                                "video_from_text",
+                                                                "video_compose",
+                                                                "video_broll",
+                                                                "carousel_render",
+                                                                "image_from_reference",
                                                                 "tg_join",
                                                                 "tg_fetch",
                                                                 "tg_search",
                                                                 "tg_send",
+                                                                "tg_post",
+                                                                "tg_admin_channels",
                                                                 "tg_discover",
                                                                 "add_target",
                                                                 "audience_fetch",
                                                                 "youtube",
+                                                                "youtube_upload",
+                                                                "instagram_publish",
+                                                                "threads_publish",
+                                                                "tiktok_publish",
+                                                                "youtube_comments_collect",
+                                                                "comment_gate",
+                                                                "telegram_discussion_comments_read",
+                                                                "youtube_comment_reply",
+                                                                "linkedin_post",
+                                                                "youtube_transcript",
+                                                                "transcribe",
+                                                                "phone_publish",
+                                                                "phone_recipe",
+                                                                "phone_read",
+                                                                "threads_comments_read",
+                                                                "threads_reply_post",
+                                                                "threads_phone_follow",
+                                                                "threads_phone_bio",
                                                                 "for_each",
                                                                 "if",
+                                                                "router",
                                                                 "repeat",
                                                                 "break",
                                                                 "try",
@@ -1343,6 +1478,8 @@
                                                                 "jump",
                                                                 "pause",
                                                                 "stop",
+                                                                "hold",
+                                                                "resolve_site_hold",
                                                                 "set",
                                                                 "calc",
                                                                 "regex",
@@ -1352,16 +1489,30 @@
                                                                 "dedupe",
                                                                 "push",
                                                                 "keep",
+                                                                "data_store",
                                                                 "decide",
+                                                                "classify",
+                                                                "platform_policy_check",
                                                                 "persona_reply",
                                                                 "ai",
+                                                                "ai_fill_form",
+                                                                "dialog_inbound",
+                                                                "dialog_unread_check",
                                                                 "save",
                                                                 "notify",
                                                                 "agent",
                                                                 "persona_audit",
                                                                 "audience_rows",
+                                                                "vault_generate_password",
+                                                                "vault_fill_login",
+                                                                "await_owner",
+                                                                "email_confirm_wait",
+                                                                "await_email",
+                                                                "audience_row_status",
                                                                 "demo_chat",
-                                                                "email_send"
+                                                                "email_send",
+                                                                "email",
+                                                                "microsoft_meeting"
                                                             ]
                                                         }
                                                     }
@@ -1380,6 +1531,176 @@
                                             "pattern": "^[A-Z][A-Z0-9_]{1,40}$"
                                         },
                                         "description": "names of the keys the program uses; values are entered by the owner"
+                                    },
+                                    "lead_sequence": {
+                                        "type": "object",
+                                        "additionalProperties": false,
+                                        "required": [
+                                            "stages"
+                                        ],
+                                        "properties": {
+                                            "sources": {
+                                                "type": "array",
+                                                "uniqueItems": true,
+                                                "items": {
+                                                    "enum": [
+                                                        "web_chat",
+                                                        "audience",
+                                                        "crm"
+                                                    ]
+                                                }
+                                            },
+                                            "stop_topics": {
+                                                "type": "array",
+                                                "maxItems": 50,
+                                                "items": {
+                                                    "type": "string",
+                                                    "maxLength": 200
+                                                }
+                                            },
+                                            "stages": {
+                                                "type": "object",
+                                                "minProperties": 1,
+                                                "maxProperties": 50,
+                                                "additionalProperties": {
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "required": [
+                                                        "label",
+                                                        "channel"
+                                                    ],
+                                                    "properties": {
+                                                        "label": {
+                                                            "type": "string",
+                                                            "maxLength": 120
+                                                        },
+                                                        "instruction": {
+                                                            "type": "string",
+                                                            "maxLength": 4000
+                                                        },
+                                                        "template_text": {
+                                                            "type": "string",
+                                                            "maxLength": 4000
+                                                        },
+                                                        "template_text_b": {
+                                                            "type": "string",
+                                                            "maxLength": 4000
+                                                        },
+                                                        "channel": {
+                                                            "enum": [
+                                                                "manual",
+                                                                "email",
+                                                                "instantly",
+                                                                "linkedin",
+                                                                "call",
+                                                                "other"
+                                                            ]
+                                                        },
+                                                        "delay_minutes": {
+                                                            "type": "integer",
+                                                            "minimum": 0,
+                                                            "maximum": 40320
+                                                        },
+                                                        "condition": {
+                                                            "type": "string",
+                                                            "maxLength": 1000
+                                                        },
+                                                        "mode": {
+                                                            "enum": [
+                                                                "draft_only",
+                                                                "approval_required",
+                                                                "autonomous",
+                                                                "paused"
+                                                            ]
+                                                        },
+                                                        "approver_role": {
+                                                            "enum": [
+                                                                "stage_approver"
+                                                            ]
+                                                        },
+                                                        "ab_enabled": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "ab_min_per_variant": {
+                                                            "type": "integer",
+                                                            "minimum": 1,
+                                                            "maximum": 100000
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "outcomes": {
+                                                "type": "array",
+                                                "uniqueItems": true,
+                                                "items": {
+                                                    "enum": [
+                                                        "replied",
+                                                        "qualified",
+                                                        "meeting_booked",
+                                                        "won",
+                                                        "lost",
+                                                        "opt_out",
+                                                        "complaint"
+                                                    ]
+                                                }
+                                            },
+                                            "metrics": {
+                                                "type": "array",
+                                                "maxItems": 20,
+                                                "items": {
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "required": [
+                                                        "key",
+                                                        "label"
+                                                    ],
+                                                    "properties": {
+                                                        "key": {
+                                                            "type": "string",
+                                                            "pattern": "^[a-z][a-z0-9_]{0,39}$"
+                                                        },
+                                                        "label": {
+                                                            "type": "string",
+                                                            "maxLength": 80
+                                                        }
+                                                    }
+                                                }
+                                            },
+                                            "examples": {
+                                                "type": "array",
+                                                "maxItems": 10,
+                                                "items": {
+                                                    "type": "object",
+                                                    "additionalProperties": false,
+                                                    "required": [
+                                                        "name",
+                                                        "input",
+                                                        "expected_outcome"
+                                                    ],
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string",
+                                                            "pattern": "^[a-z][a-z0-9_]{0,59}$"
+                                                        },
+                                                        "input": {
+                                                            "type": "string",
+                                                            "maxLength": 800
+                                                        },
+                                                        "expected_outcome": {
+                                                            "enum": [
+                                                                "replied",
+                                                                "qualified",
+                                                                "meeting_booked",
+                                                                "won",
+                                                                "lost",
+                                                                "opt_out",
+                                                                "complaint"
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
                                     }
                                 },
                                 "required": [
