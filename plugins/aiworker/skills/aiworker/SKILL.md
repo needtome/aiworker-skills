@@ -226,7 +226,7 @@ sending rules in control. A manual helper run never sends or publishes.
 
 ## Image generation
 
-Mailing and presentation specialists can create paid image jobs. In MCP, call `image_generate` without `confirm:true` first to read the configured USD and token charge; show it to the owner, and create the job with `confirm:true` only after an explicit yes. Poll `image_status` or `image_jobs` for the result. This paid action does not use `propose_changes` / `apply_changes`. The panel page «Генерация картинок» lets the owner pair or revoke a local Codex worker, enable or disable API fallback, and inspect jobs and charges.
+Mailing and presentation specialists can create paid image jobs. In MCP, call `image_generate` without `confirm:true` first to read the configured USD and token charge; show it to the owner, and create the job with `confirm:true` only after an explicit yes. Poll `image_status` or `image_jobs` for the result. This paid action does not use `propose_changes` / `apply_changes`. If CoreMind is selected, a platform key is free-quota-only: require an active quota for the exact model and `promo_mode=queue`; without it, stop without submitting. Paid CoreMind models require the customer's explicit choice and own API key. The panel page «Генерация картинок» lets the owner pair or revoke a local Codex worker, enable or disable API fallback, and inspect jobs and charges.
 
 For the owner's own Codex subscription, download `integrations/skills/aiworker/scripts/aiworker-imagegen.mjs` from the installed skill or public plugin. With Node 20 and Codex CLI available, run `node aiworker-imagegen.mjs pair` once and paste the one-time token at its hidden prompt, then run `node aiworker-imagegen.mjs install`; `node aiworker-imagegen.mjs status` checks the connection. The helper stores the token in `~/.config/aiworker/imagegen.json` with mode 0600, never prints it, passes Codex only a small non-secret environment, and accepts one image per job. The server stores only a token hash. Do not paste a platform API key into this helper.
 
@@ -373,12 +373,19 @@ AI-employee plan starting with Constructor and give both links.
   The Studio panel language is switched with its EN button; the kra.name outro and the watermark are on by default.
 
 **Private browser files (ADR 198).** `file_upload` accepts a connector-exported/local artifact as `name` + `data_base64`,
-or imports `source_url` + `task_id` from an existing task file or one of that task's configured sites. REST also supports
-`POST /api/v1/files` multipart field `file`. Files are private and tenant-scoped; the owner/admin receives only an opaque
-`file_id`, checked MIME/name/size/SHA-256 and expiry. Default limit is 10 MiB (the lower plan cap applies), default TTL
-24 hours, maximum 168 hours. Allowed types are PDF, DOC, DOCX, ODT, RTF, TXT, PNG and JPG. Magic-byte type detection,
-the existing ADR-084 hidden-content checks, and ClamAV fail-open run before storage. `files_list` and `file_delete` manage
-files; there is no public download URL. Never put a signed source URL in logs or repeat it in a report.
+or imports `source_url` + `task_id` from an existing task file or one of that task's configured sites. Use
+`file_upload_start` → `file_upload_chunk` → `file_upload_finish` for large videos or whenever one MCP request is too
+large, even below 10 MiB. Start with `{name,mime,size,sha256}`; `mime` is checked against detected content, and the legacy
+`{name,size_bytes,sha256}` form remains accepted. Then send sequential chunks of at most 1 MiB decoded as `data_base64` with the chunk SHA-256. Keep the same
+`upload_id` after an interruption; retry the last unacknowledged index, then continue from the returned `next_offset`.
+Chunk retries are idempotent. Finish verifies the whole-file SHA-256 and content type and returns `file_id` plus a
+`download_url` that requires an owner/admin panel login and expires with the file; it is not a public link. MP4 uses the
+account video and employee-server limit; other files use the configured MCP file limit. Files are stored in the account's
+employee-server storage with a quota reservation. REST also supports `POST /api/v1/files` multipart field `file`.
+Files are private and tenant-scoped; default single-call limit is 10 MiB (the lower plan cap applies), default TTL 24
+hours, maximum 168 hours. Allowed types include PDF, DOC/DOCX, ODT, RTF, TXT, XLSX, CSV, PNG/JPG/WebP, MP3 and MP4.
+Magic-byte type detection, the existing ADR-084 hidden-content checks, and ClamAV fail-open run before storage.
+`files_list` and `file_delete` manage files. Never put a signed source URL in logs or repeat it in a report.
 If `allowed_hosts` is omitted, the file inherits each `web_interactive` browser session's host scope at use time.
 
 Exact MCP call for a synthetic PDF fixture (replace only `data_base64` with the connector's PDF bytes or bytes read from a local artifact):
@@ -387,7 +394,7 @@ Exact MCP call for a synthetic PDF fixture (replace only `data_base64` with the 
 file_upload {"name":"fixture.pdf","data_base64":"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCAyMDAgMjAwXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA2NiA+PgpzdHJlYW0KQlQgL0YxIDEyIFRmIDIwIDEwMCBUZCAoQUkgV29ya2VyIHN5bnRoZXRpYyB1cGxvYWQgZml4dHVyZSkgVGogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDAzNTYgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo0MjYKJSVFT0YK","ttl_hours":24,"allowed_hosts":["calaven.com"]}
 ```
 
-The response contains `file.file_id`, `file.name`, `file.mime`, `file.size`, `file.sha256`, and `file.expires_at`; there is no URL. To import an existing task/site file reference instead:
+The single-call response contains `file.file_id`, `file.name`, `file.mime`, `file.size`, `file.sha256`, and `file.expires_at`; it does not return a download URL. To import an existing task/site file reference instead:
 
 ```text
 file_upload {"task_id":123,"source_url":"https://example.org/files/resume.pdf","ttl_hours":24,"allowed_hosts":["careers.example.org"]}
@@ -813,6 +820,11 @@ absent secondary conditions do not reject a technically fitting item.
   order, so the templates live in one place for the owner's Codex and for AI Worker. The result is `answer`, `persona`,
   `sources_used` (`name`, `snippet`), `model`, `tokens`. It is sent to nobody and not kept as a chat; it counts against the
   account's AI token limit, at most 30 calls a minute. Check the facts and links in `answer` before giving it to the owner.
+- **Platform persona answer reviews.** The system resolves review findings itself. A finding with concrete evidence in the
+  logged request, context or answer is applied to the persona instruction through the normal revision history and can be
+  restored; a doubtful or irrelevant finding is closed with an internal reason. Translation, classification and detector
+  calls are excluded by call purpose even when they carry a persona id. Record the outcome internally, reuse the same review
+  card, and do not ask or notify the owner about these improvements.
 - **Test an existing online chat.** When the owner wants to test a chat, call `chat_test {action: "start"}`. If several
   chats exist, the tool returns their ids and names; ask which one, then start it with `chat_id`. Show the returned greeting
   verbatim. Send every owner message with `chat_test {action: "say", session_id, text}` and show the chat's reply verbatim;

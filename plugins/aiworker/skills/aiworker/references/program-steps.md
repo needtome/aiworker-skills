@@ -260,9 +260,10 @@ Writes into a variable: ok — the page is fine; unavailable — the site does n
 | field | type | meaning |
 |---|---|---|
 | `into` | s | Save to variable — e.g. `state` |
+| `wait_for_challenge` | b | Ждать завершения проверки безопасности |
 
 ```json
-{"op":"page_state","into":"state"}
+{"op":"page_state","into":"state","wait_for_challenge":false}
 ```
 
 ### `stripe_setup` — Мастер подключения Stripe (kind: web)
@@ -1112,18 +1113,18 @@ Captures the page or a single element and stores it with the task; the variable 
 
 | field | type | meaning |
 |---|---|---|
-| `model` | s | CoreMind model — e.g. `seedance-2.5` |
+| `model` | s | CoreMind model — e.g. `veo3.1-lite` |
 | `after` | s | After time (ISO 8601, optional) |
-| `type` | choice | Type — e.g. `video` — one of: `video` (Videos), `image` (Image), `audio` (Аудио) |
+| `type` | choice | Type — e.g. `video` — one of: `video` (Videos), `image` (Image), `audio` (Audio) |
 | `prompt` | t | Prompt text (optional) |
 | `limit` | n | Maximum generations per run (1–10) — e.g. `5` |
 | `into` | s | Save to variable — e.g. `coremind_generations` |
 
 ```json
-{"op":"coremind_fetch","model":"seedance-2.5","after":"2026-01-01T00:00:00Z","type":"video","prompt":"{{item.prompt}}","limit":10,"into":"coremind_generations","where":"server"}
+{"op":"coremind_fetch","model":"veo3.1-lite","after":"2026-01-01T00:00:00Z","type":"video","prompt":"{{item.prompt}}","limit":10,"into":"coremind_generations","where":"server"}
 ```
 
-Запрашивает только GET /v1/generations и GET /v1/generations/{id}/outputs/{kind}/{index}. Для моделей с бесплатной квотой в интерфейсе создавайте клипы там; этот шаг только забирает готовые файлы.
+Запрашивает только GET /v1/generations и GET /v1/generations/{id}/outputs/{kind}/{index}. Этот шаг только читает готовые результаты и не создаёт генерации.
 
 ## Telegram
 
@@ -1715,6 +1716,7 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 | `music_model` | choice | Music model — e.g. `lyria-3-clip-preview` — one of: `lyria-3-clip-preview` (Lyria 3 Clip ($0.04)), `lyria-3-pro-preview` (Lyria 3 Pro ($0.08)) |
 | `music_reuse` | n | Videos to reuse a track — e.g. `3` |
 | `subtitle_style` | choice | Subtitle style — e.g. `auto` — one of: `auto` (Auto), `bottom_bar` (Bottom bar), `center` (Large centered text), `top` (Top), `karaoke` (Karaoke), `reveal` (Reveal word by word), `none` (No subtitles) |
+| `subtitle_animation` | choice | Subtitle animation — e.g. `words` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)) |
 | `font` | s | Font (blank uses the profile or style) |
 | `font_size` | n | Font size (blank uses the profile or style) |
 | `font_color` | s | Text color (#RRGGBB) |
@@ -1730,7 +1732,9 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 | `uppercase` | b | Uppercase — e.g. `false` |
 | `threads` | n | Render threads (0 — automatic) — e.g. `0` |
 | `voice_provider` | choice | Speech provider — e.g. `auto` — one of: `auto` (Auto (Zvukogram first)), `zvukogram` (Zvukogram), `elevenlabs` (ElevenLabs) |
+| `speech_language` | s | Язык речи ISO (например it, en, ru) |
 | `voice` | voice | Voice (Zvukogram name, ElevenLabs ID) |
+| `voice_owner_id` | s | public_owner_id из каталога ElevenLabs |
 | `speed` | n | Voice speed — e.g. `1` |
 | `voice_tracks` | t | Ready audio tracks (one URL per line, in scene order) |
 | `custom_accents` | t | Pronunciation accents (one word per line, for example белОк) |
@@ -1793,6 +1797,7 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `script_context` | t | Overall script context (optional) — e.g. `Describe the whole video to keep characters and settings consistent` |
 | `own_sound` | b | Keep original clip audio — e.g. `true` |
 | `subtitle_style` | choice | Subtitle style — e.g. `auto` — one of: `auto` (Auto), `bottom_bar` (Bottom bar), `center` (Large centered text), `top` (Top), `karaoke` (Karaoke), `reveal` (Reveal word by word), `none` (No subtitles) |
+| `subtitle_animation` | choice | Subtitle animation — e.g. `words` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)) |
 | `font` | s | Font (blank uses the profile or style) |
 | `font_size` | n | Font size (blank uses the profile or style) |
 | `font_color` | s | Text color (#RRGGBB) |
@@ -1807,7 +1812,9 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `uppercase` | b | Uppercase — e.g. `false` |
 | `threads` | n | Render threads (0 — automatic) — e.g. `0` |
 | `voice_provider` | choice | Speech provider — e.g. `auto` — one of: `auto` (Auto (Zvukogram first)), `zvukogram` (Zvukogram), `elevenlabs` (ElevenLabs) |
+| `speech_language` | s | Язык речи ISO (например it, en, ru) |
 | `voice` | voice | Voice (Zvukogram name, ElevenLabs ID) |
+| `voice_owner_id` | s | public_owner_id из каталога ElevenLabs |
 | `speed` | n | Voice speed — e.g. `1` |
 | `custom_accents` | t | Pronunciation accents (one word per line, for example белОк) |
 | `transition` | choice | Transition between scenes — one of: `` (Как в видео-стиле (без стиля — без перехода)), `none` (None), `fade` (Fade) |
@@ -1850,6 +1857,7 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `character_image_route` | choice | How to draw character frames — e.g. `any` — one of: `any` (Like the other pictures of the step), `codex_only` (Codex only, no paid API: wait in its queue) |
 | `character_queue_minutes` | n | Minutes to wait in the Codex queue per picture — e.g. `20` |
 | `subtitle_style` | choice | Subtitle style — e.g. `bottom_bar` — one of: `bottom_bar` (Bottom bar), `center` (Large centered text), `top` (Top), `none` (No subtitles) |
+| `subtitle_animation` | choice | Subtitle animation — e.g. `words` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)) |
 | `into` | s | Save to variable — e.g. `video` |
 
 ```json
@@ -1921,6 +1929,284 @@ Before publication, AI checks the video title and description against the select
 
 ```json
 {"op":"platform_policy_check","title":"{{item.title}}","description":"{{item.description}}","platform":"youtube","into":"policy"}
+```
+
+### `recording_start` — Начать запись Recorder (kind: web)
+
+Запускает видеозапись и журнал сценария на вкладке браузера клиента.
+
+| field | type | meaning |
+|---|---|---|
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_start","where":"client_browser"}
+```
+
+### `recording_stop_save` — Остановить и сохранить запись (kind: web)
+
+Останавливает Recorder и сохраняет видео вместе с журналом сценария.
+
+| field | type | meaning |
+|---|---|---|
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_stop_save","where":"client_browser"}
+```
+
+### `recording_caption` — Показать подпись Recorder (kind: web)
+
+Добавляет текстовую подпись поверх видео на ограниченное время.
+
+| field | type | meaning |
+|---|---|---|
+| `text` | t | Text — e.g. `Текст подписи` |
+| `language` | s | Language — e.g. `ru` |
+| `duration_ms` | n | Длительность, мс — e.g. `3000` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_caption","text":"Добро пожаловать","language":"ru","duration_ms":3000,"where":"client_browser"}
+```
+
+### `recording_subtitle` — Добавить субтитр Recorder (kind: web)
+
+Добавляет текст субтитра к текущему моменту видеозаписи.
+
+| field | type | meaning |
+|---|---|---|
+| `text` | t | Text — e.g. `Текст субтитра` |
+| `language` | s | Language — e.g. `ru` |
+| `duration_ms` | n | Длительность, мс — e.g. `3000` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_subtitle","text":"Шаг выполнен","language":"ru","duration_ms":3000,"where":"client_browser"}
+```
+
+### `recording_crop` — Кадрировать область Recorder (kind: web)
+
+Плавно меняет записываемый прямоугольник по нормированным координатам источника.
+
+| field | type | meaning |
+|---|---|---|
+| `x` | n | X от 0 до 1 — e.g. `0.1` |
+| `y` | n | Y от 0 до 1 — e.g. `0.1` |
+| `width` | n | Ширина от 0.05 до 1 — e.g. `0.8` |
+| `height` | n | Высота от 0.05 до 1 — e.g. `0.8` |
+| `duration_ms` | n | Длительность, мс — e.g. `1200` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_crop","x":0.1,"y":0.1,"width":0.8,"height":0.8,"duration_ms":1200,"where":"client_browser"}
+```
+
+### `recording_pan` — Переместить кадр Recorder (kind: web)
+
+Плавно перемещает записываемую область к нормированной точке источника.
+
+| field | type | meaning |
+|---|---|---|
+| `x` | n | X от 0 до 1 — e.g. `0.5` |
+| `y` | n | Y от 0 до 1 — e.g. `0.5` |
+| `duration_ms` | n | Длительность, мс — e.g. `800` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_pan","x":0.5,"y":0.5,"duration_ms":800,"where":"client_browser"}
+```
+
+### `recording_zoom` — Увеличить область Recorder (kind: web)
+
+Плавно увеличивает выбранную точку кадра на заданное время.
+
+| field | type | meaning |
+|---|---|---|
+| `x` | n | X от 0 до 1 — e.g. `0.5` |
+| `y` | n | Y от 0 до 1 — e.g. `0.5` |
+| `scale` | n | Zoom — e.g. `1.5` |
+| `duration_ms` | n | Длительность, мс — e.g. `1500` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_zoom","x":0.5,"y":0.5,"scale":1.5,"duration_ms":1500,"where":"client_browser"}
+```
+
+### `recording_zoom_out` — Убрать увеличение Recorder (kind: web)
+
+Плавно возвращает область к исходному кадрированию.
+
+| field | type | meaning |
+|---|---|---|
+| `duration_ms` | n | Длительность, мс — e.g. `800` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_zoom_out","duration_ms":800,"where":"client_browser"}
+```
+
+### `recording_highlight` — Подсветить область Recorder (kind: web)
+
+Подсвечивает прямоугольную область или элемент по ref/CSS-селектору на заданное время.
+
+| field | type | meaning |
+|---|---|---|
+| `x` | n | X от 0 до 1 — e.g. `0.2` |
+| `y` | n | Y от 0 до 1 — e.g. `0.2` |
+| `width` | n | Ширина от 0 до 1 — e.g. `0.3` |
+| `height` | n | Высота от 0 до 1 — e.g. `0.2` |
+| `ref` | s | Ссылка элемента из снимка |
+| `selector` | s | CSS-селектор элемента |
+| `index` | n | Индекс элемента — e.g. `0` |
+| `duration_ms` | n | Длительность, мс — e.g. `1500` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_highlight","x":0.2,"y":0.2,"width":0.3,"height":0.2,"duration_ms":1500,"where":"client_browser"}
+```
+
+### `recording_cursor` — Переместить курсор Recorder (kind: web)
+
+Добавляет движение указателя в координаты текущего видеокадра.
+
+| field | type | meaning |
+|---|---|---|
+| `x` | n | X от 0 до 1 — e.g. `0.5` |
+| `y` | n | Y от 0 до 1 — e.g. `0.5` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_cursor","x":0.5,"y":0.5,"where":"client_browser"}
+```
+
+### `recording_marker` — Добавить метку Recorder (kind: web)
+
+Сохраняет подписанную временную метку в журнале этой записи.
+
+| field | type | meaning |
+|---|---|---|
+| `label` | s | Name — e.g. `Новый раздел` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_marker","label":"Новый раздел","where":"client_browser"}
+```
+
+### `recording_chapter` — Добавить главу Recorder (kind: web)
+
+Добавляет именованную главу для навигации по видеозаписи.
+
+| field | type | meaning |
+|---|---|---|
+| `label` | s | Name — e.g. `Новый раздел` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_chapter","label":"Новый раздел","where":"client_browser"}
+```
+
+### `recording_transition` — Добавить переход Recorder (kind: web)
+
+Вставляет выбранный визуальный переход перед следующим фрагментом.
+
+| field | type | meaning |
+|---|---|---|
+| `style` | choice | Style — e.g. `fade` — one of: `fade` (Fade through black), `slide` (Slide), `zoom` (Zoom) |
+| `title` | s | Title |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_transition","style":"fade","title":"","where":"client_browser"}
+```
+
+### `recording_speed` — Скорость Recorder (kind: web)
+
+Задаёт скорость воспроизведения последующих записываемых действий.
+
+| field | type | meaning |
+|---|---|---|
+| `speed` | n | Скорость — e.g. `1` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_speed","speed":1,"where":"client_browser"}
+```
+
+### `recording_settings` — Настройки Recorder (kind: web)
+
+Задаёт формат видео, пресет, язык, заголовок, анимацию субтитров, пороги автомонтажа и подмену хоста адресной плашки.
+
+| field | type | meaning |
+|---|---|---|
+| `preset` | s | Пресет — e.g. `youtube` |
+| `format` | s | Format — e.g. `webm` |
+| `language` | s | Language — e.g. `ru` |
+| `title` | s | Title |
+| `subtitleAnimation` | choice | Subtitle animation — e.g. `fade` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)) |
+| `autoTrimPauses` | b | Удалять тихие паузы |
+| `frameChangeThreshold` | n | Порог движения кадра — e.g. `0.02` |
+| `voiceRmsThreshold` | n | Порог RMS речи — e.g. `0.035` |
+| `minPauseMs` | n | Минимальная пауза, мс — e.g. `1800` |
+| `keepTailMs` | n | Оставлять на краях, мс — e.g. `250` |
+| `autoFollowCursor` | b | Следовать за курсором |
+| `autoFollowClicks` | b | Следовать за кликами |
+| `url_alias` | map | Показывать адрес как (хост → хост) — e.g. `demo.loc → needtome.com
+vivo.loc → vivo.md` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_settings","preset":"youtube","format":"webm","language":"ru","title":"","subtitleAnimation":"fade","autoTrimPauses":false,"frameChangeThreshold":0.02,"voiceRmsThreshold":0.035,"minPauseMs":1800,"keepTailMs":250,"autoFollowCursor":false,"autoFollowClicks":false,"url_alias":{"demo.loc":"needtome.com","vivo.loc":"vivo.md"},"where":"client_browser"}
+```
+
+### `recording_pause` — Пауза Recorder (kind: web)
+
+Приостанавливает запись экрана и фиксирует паузу в сценарии.
+
+| field | type | meaning |
+|---|---|---|
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_pause","where":"client_browser"}
+```
+
+### `recording_resume` — Продолжить Recorder (kind: web)
+
+Возобновляет запись экрана после сохранённой паузы.
+
+| field | type | meaning |
+|---|---|---|
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_resume","where":"client_browser"}
+```
+
+### `recording_rewind` — Откатить запись Recorder (kind: web)
+
+Вырезает предыдущий временной интервал из видео и помечает его шаги удалёнными.
+
+| field | type | meaning |
+|---|---|---|
+| `seconds` | n | Секунд — e.g. `5` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_rewind","seconds":5,"where":"client_browser"}
+```
+
+### `recording_replay` — Повторить сценарий Recorder (kind: web)
+
+Повторяет сохранённую программу Recorder в этой вкладке браузера без вызова модели.
+
+| field | type | meaning |
+|---|---|---|
+| `scenario_id` | s | ID сценария — e.g. `scenario_id` |
+| `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
+
+```json
+{"op":"recording_replay","scenario_id":"scenario_id","where":"client_browser"}
 ```
 
 ## Execution order
@@ -2077,15 +2363,16 @@ Waits a random time within the range — like a person between actions.
 
 ### `stop` — Stop the run (kind: common)
 
-Ends the current run: «normally» (next one by the schedule), «error» (notifies you) or «sign-in needed» (a captcha, the sign-in dropped — calls you to the employee's desktop).
+Ends the current run: «normally» (next one follows the schedule), «defer» (retry after the specified number of minutes), «error» (notifies you) or «sign-in required» (a captcha or expired session calls you to the employee's desktop).
 
 | field | type | meaning |
 |---|---|---|
-| `mode` | choice | How — one of: `ok` (normally), `error` (Error), `login` (sign-in needed / captcha) |
+| `mode` | choice | How — one of: `ok` (normally), `error` (Error), `login` (sign-in needed / captcha), `defer` (defer) |
+| `minutes` | n | Retry after, minutes — e.g. `1440` |
 | `reason` | s | Reason — e.g. `the site showed a captcha` |
 
 ```json
-{"op":"stop","mode":"login","reason":"Cloudflare просит проверку"}
+{"op":"stop","mode":"defer","minutes":1440,"reason":"На аккаунте закончились ставки"}
 ```
 
 ### `hold` — Удержать элемент до проверки сайта (kind: web)
