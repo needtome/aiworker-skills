@@ -28,4 +28,3 @@ Install the bundled `aiworker-sites` skill. It explains how to prepare only miss
 - `.claude-plugin/plugin.json`, `.mcp.json`: Claude plugin and remote MCP declaration.
 - `skills/aiworker-sites/SKILL.md`: site and daily content-plan workflow.
 - `assets/sites-icon.svg` and `.png`: editable icon source and 512 × 512 listing icon.
-
