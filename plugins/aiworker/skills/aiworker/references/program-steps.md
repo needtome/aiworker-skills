@@ -286,7 +286,7 @@ Writes into a variable: ok — the page is fine; unavailable — the site does n
 |---|---|---|
 | `message` | t | Что нужно сделать — e.g. `Нажмите «Зарегистрироваться» и введите код из SMS` |
 | `highlight` | sel | Элемент для подсветки (необязательно) — e.g. `button[type=submit]` |
-| `expect` | choice | Какой ответ ждать — one of: `done` (Done), `text` (Text), `choice` (Выбор) |
+| `expect` | choice | Какой ответ ждать — one of: `done` (Done), `text` (Text), `choice` (Select) |
 | `options` | csv | Варианты (для выбора) — e.g. `повторить, пропустить` |
 | `timeout` | n | Сколько ждать, минут — e.g. `15` |
 | `into` | s | Save to variable — e.g. `owner_answer` |
@@ -1394,6 +1394,21 @@ Publishes a photo, video, Reel, Story or carousel through the connected Instagra
 
 ## Facebook
 
+### `facebook_page_comments_collect` — Прочитать комментарии Страницы Facebook (kind: web)
+
+Только чтение: через токен подключённой Страницы читает новые комментарии к последним публикациям и возвращает ключ facebook:<comment_id>. Не публикует и не отвечает.
+
+| field | type | meaning |
+|---|---|---|
+| `page` | s | ID подключённой Страницы Facebook |
+| `limit` | n | At most — e.g. `100` |
+| `max_age_days` | n | Не старше (дней) — e.g. `30` |
+| `into` | s | Save to variable — e.g. `comments` |
+
+```json
+{"op":"facebook_page_comments_collect","where":"server","page":"123456789","limit":100,"into":"comments"}
+```
+
 ## Threads
 
 ### `threads_publish` — Publish via Threads API (kind: web)
@@ -1574,7 +1589,7 @@ Claude AI` |
 {"op":"threads_phone_follow","where":"phone","submit":true,"device_id":1,"queries":["AI tools","ChatGPT","Claude AI"],"expected_handle":"@ai_kra_name","count":10,"min_pause_seconds":20,"max_pause_seconds":60,"exclude_handles":[],"into":"threads_follow"}
 ```
 
-### `threads_phone_bio` — Изменить биографию Threads через телефон (kind: web)
+### `threads_phone_bio` — Update Threads bio by phone (kind: web)
 
 Открывает собственный профиль Threads в подключённом Android-приложении, заменяет только поле «Биография» и подтверждает результат, когда новый текст снова виден в профиле. Принимает до 150 символов; публикации, подписки, отметки «Нравится» и сообщения не меняет.
 
@@ -1639,6 +1654,7 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 | `coremind_model` | choice | CoreMind model — one of: `` (Модели появятся после настройки платформенного ключа CoreMind) |
 | `prompt` | t | Prompt — e.g. `{{item.prompt}}` |
 | `reference_images` | t | URL референсов JSON или через запятую — e.g. `[]` |
+| `last_frame` | s | Конечный кадр: URL (необязательно; нужен первый кадр; Kling, Runway, MiniMax, fal.ai, CoreMind-модели с конечным кадром) |
 | `duration` | n | Длительность в секундах — e.g. `10` |
 | `aspect` | choice | Format — e.g. `9:16` — one of: `9:16` (9:16), `16:9` (16:9), `1:1` (1:1) |
 | `resolution` | choice | Разрешение CoreMind — e.g. `720p` — one of: `480p` (480p), `720p` (720p), `1080p` (1080p), `4K` (4K) |
@@ -1731,7 +1747,7 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 | `max_words_per_line` | n | Maximum words per line (0 uses the profile or style) — e.g. `0` |
 | `uppercase` | b | Uppercase — e.g. `false` |
 | `threads` | n | Render threads (0 — automatic) — e.g. `0` |
-| `voice_provider` | choice | Speech provider — e.g. `auto` — one of: `auto` (Auto (Zvukogram first)), `zvukogram` (Zvukogram), `elevenlabs` (ElevenLabs) |
+| `voice_provider` | choice | Speech provider — e.g. `auto` — one of: `auto` (Авто (настройка аккаунта и язык)), `zvukogram` (Zvukogram), `openai` (OpenAI TTS (английский)), `elevenlabs` (ElevenLabs) |
 | `speech_language` | s | Язык речи ISO (например it, en, ru) |
 | `voice` | voice | Voice (Zvukogram name, ElevenLabs ID) |
 | `voice_owner_id` | s | public_owner_id из каталога ElevenLabs |
@@ -1811,7 +1827,7 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `max_words_per_line` | n | Maximum words per line (0 uses the profile or style) — e.g. `0` |
 | `uppercase` | b | Uppercase — e.g. `false` |
 | `threads` | n | Render threads (0 — automatic) — e.g. `0` |
-| `voice_provider` | choice | Speech provider — e.g. `auto` — one of: `auto` (Auto (Zvukogram first)), `zvukogram` (Zvukogram), `elevenlabs` (ElevenLabs) |
+| `voice_provider` | choice | Speech provider — e.g. `auto` — one of: `auto` (Авто (настройка аккаунта и язык)), `zvukogram` (Zvukogram), `openai` (OpenAI TTS (английский)), `elevenlabs` (ElevenLabs), `coremind` (CoreMind), `openrouter` (OpenRouter) |
 | `speech_language` | s | Язык речи ISO (например it, en, ru) |
 | `voice` | voice | Voice (Zvukogram name, ElevenLabs ID) |
 | `voice_owner_id` | s | public_owner_id из каталога ElevenLabs |
@@ -1819,6 +1835,10 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `custom_accents` | t | Pronunciation accents (one word per line, for example белОк) |
 | `transition` | choice | Transition between scenes — one of: `` (Как в видео-стиле (без стиля — без перехода)), `none` (None), `fade` (Fade) |
 | `music_url` | s | Background music (optional) — e.g. `https://example.com/music.mp3` |
+| `sfx_transitions` | choice | Звук на смене сцены — one of: `` (Без звука), `whoosh` (Свист), `swish` (Шелест), `pop` (Щелчок) |
+| `sfx_ambience` | choice | Атмосфера места под речью — one of: `` (Без атмосферы), `room` (Комната), `city` (Город), `nature` (Природа), `office` (Офис) |
+| `sfx_transition_url` | s | Свой звук перехода (из файлов аккаунта, необязательно) — e.g. `https://example.com/whoosh.mp3` |
+| `sfx_ambience_url` | s | Своя атмосфера, зацикливается (необязательно) — e.g. `https://example.com/room.mp3` |
 | `logo_url` | s | Logo (optional) — e.g. `https://example.com/logo.png` |
 | `into` | s | Save to variable — e.g. `video` |
 
@@ -1878,7 +1898,7 @@ Turns an article into slides to swipe: a cover, one thought per slide, a conclus
 | `source_name` | s | Source name on the last slide (empty: the domain) |
 | `slides` | n | Slides, 6–10 — e.g. `7` |
 | `format` | choice | Format — e.g. `4:5` — one of: `4:5` (4:5 — Instagram, Threads, LinkedIn, Facebook), `3:4` (3:4 — Instagram via the phone), `9:16` (9:16 — TikTok, stories) |
-| `style` | choice | Style — e.g. `editorial` — one of: `editorial` (Editorial: light and coloured slides), `night` (Dark), `light` (Light), `scene` (Scenes with a character: a background on every slide), `digest_linkedin` (Галерея новостей дня с персонажем (LinkedIn)) |
+| `style` | choice | Style — e.g. `editorial` — one of: `editorial` (Editorial: light and coloured slides), `night` (Dark), `light` (Light), `scene` (Scenes with a character: a background on every slide), `news_photo` (Фотореалистичные сцены новости: фото на каждом слайде), `digest_linkedin` (Галерея новостей дня (LinkedIn)) |
 | `language` | choice | Channel language — e.g. `ru` — one of: `ru` (Russian), `uk` (Ukrainian), `en` (English) |
 | `image_mode` | choice | Pictures — e.g. `auto` — one of: `auto` (Cover by AI, inside from photo stocks), `stock` (Photo stocks only), `ai` (AI only), `given` (Own cover picture only) |
 | `cover_image_url` | s | Cover picture (for example, from a step with a character) |
@@ -1889,13 +1909,14 @@ Turns an article into slides to swipe: a cover, one thought per slide, a conclus
 | `site` | s | Site under the channel name — e.g. `kra.name` |
 | `cta` | s | Call to action on the last slide |
 | `accent` | s | Highlight colour #RRGGBB (empty: brand colour) |
+| `motion` | choice | Ролик 9:16 из слайдов (Reels, Stories) — e.g. `off` — one of: `off` (Без ролика), `cascade` (Каскад: строки по очереди), `mask` (Маска: строки открываются шторкой), `counter` (Счётчик: число набегает), `scheme` (Сборка схемы: блоки появляются по порядку) |
 | `into` | s | Save to variable — e.g. `carousel` |
 
 ```json
 {"op":"carousel_render","where":"server","text":"{{item.data.article_text}}","title":"{{item.title}}","source_url":"{{item.url}}","slides":7,"format":"4:5","into":"carousel"}
 ```
 
-The carousel variable: media_items (Instagram and Threads), image_urls (LinkedIn and Facebook, one link each), pdf_url, caption, caption_short, hashtags, count, carousel_id. A news item without the article text and a repeat of the same news within 60 days are not made.
+Переменная карусели: media_items (Instagram и Threads), image_urls (LinkedIn и Facebook, по одной ссылке), pdf_url, caption, caption_short, hashtags, count, carousel_id. С полем «Ролик» — ещё video_id и video_url (MP4 9:16 в «Видео» для кросспостинга; на слайдах строки появляются по ~0,4 с, последние ~2 с — исходный слайд). Новость без текста статьи и повтор той же новости за 60 дней не делаются.
 
 ### `image_from_reference` — Create an image from references (kind: web)
 
@@ -2674,7 +2695,7 @@ Your instruction and the collected data (all variables or the chosen ones) — t
 
 ### `dialog_inbound` — Forward messages to Dialogs (kind: web)
 
-Forwards a list of inbound messages to Dialogs. Each message includes source/platform, conversation_id, message_id, author, name, conversation_url, text, at, and optional attachment links. Threads and messages are deduplicated; the normal pipeline prepares a reply draft for owner review. The task's assigned persona is used.
+Передаёт входящие сообщения и ответы владельца в раздел «Диалоги». Каждое сообщение содержит source/platform, conversation_id, message_id, author, name, conversation_url, text, at и необязательные вложения. Диалог и сообщение дедуплицируются; для входящего обычный конвейер готовит черновик ответа на премодерацию. Личность берётся из настроек задания.
 
 | field | type | meaning |
 |---|---|---|
@@ -2686,14 +2707,18 @@ Forwards a list of inbound messages to Dialogs. Each message includes source/pla
 | `conversation_url` | s | Ссылка на переписку — e.g. `{{thread_url}}` |
 | `name` | s | Имя собеседника — e.g. `{{thread_name}}` |
 | `project_name` | s | Project — e.g. `{{project.name}}` |
+| `project_url` | s | Ссылка на проект — e.g. `{{project.url}}` |
 | `exclude_author` | s | Пропускать автора (свой ID) |
+| `cursor_state` | s | Курсор входящих — e.g. `freelancehunt_dialog_cursors` |
+| `out_cursor_state` | s | Курсор ответов владельца — e.g. `freelancehunt_dialog_out_cursors` |
+| `direction` | choice | Section — e.g. `in` — one of: `in` (входящее), `out` (owner's answer) |
 | `first_run_hours` | n | Первый проход, часов (до 72) — e.g. `72` |
 
 ```json
 {"op":"dialog_inbound","messages":"messages","where":"server"}
 ```
 
-Forwards inbound messages only. This step does not send a reply; use a separate platform sending step for an approved response.
+Сохраняет историю по времени. Ответ владельца помечается исходящим и не вызывает черновик. Шаг не отправляет ответ на площадку; для ответа ИИ используйте отдельный платформенный шаг отправки.
 
 ### `save` — Save found items (kind: common)
 

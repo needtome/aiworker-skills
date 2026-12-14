@@ -60,7 +60,7 @@
                                     },
                                     "instruction": {
                                         "type": "string",
-                                        "maxLength": 50000,
+                                        "maxLength": 60000,
                                         "description": "how the consultant talks and what it may say"
                                     },
                                     "default_lang": {
@@ -1180,6 +1180,9 @@
                                             "email_brief": {
                                                 "type": "boolean"
                                             },
+                                            "course_digest": {
+                                                "type": "boolean"
+                                            },
                                             "email_digest": {
                                                 "type": "boolean"
                                             },
@@ -1356,7 +1359,7 @@
                                     },
                                     "program": {
                                         "type": "object",
-                                        "description": "optional scenario: {start_url?, steps:[{op, …}]}; ops: use, collection_algorithm, site_read, email_listing_renewal, site_write, web_mentions, web_search, goto, back, reload, check_auth, page_state, stripe_setup, await_user, ask_owner, auth_check, site_lookup, crewell_search, page_html, watchdog, dismiss, dismiss_overlays, click, click_text, type, set_value, clear, select, check, press, hover, mouse, scroll, wait, wait_until, get, publication_match, publication_fail, publication_readback, publication_diagnostics, extract, extract_list, video_ideas_validate, feed, fetch, api, currency_rates, freelancehunt_bid_pricing, tgstat, telemetr, apify, json_list, storage_get, open_tab, close_tab, download, upload, screenshot, coremind_fetch, image_generate, replicate_run, video_generate, video_talking, together_run, video_from_text, video_compose, video_broll, carousel_render, image_from_reference, tg_join, tg_fetch, tg_search, tg_send, tg_post, tg_admin_channels, tg_discover, add_target, audience_fetch, youtube, youtube_upload, instagram_publish, threads_publish, tiktok_publish, youtube_comments_collect, comment_gate, telegram_discussion_comments_read, youtube_comment_reply, linkedin_post, youtube_transcript, transcribe, phone_publish, phone_recipe, phone_read, threads_comments_read, threads_reply_post, threads_phone_follow, threads_phone_bio, for_each, if, router, repeat, break, try, call, jump, pause, stop, hold, resolve_site_hold, set, calc, regex, date, match, filter, dedupe, push, keep, data_store, decide, classify, platform_policy_check, persona_reply, ai, ai_fill_form, dialog_inbound, dialog_unread_check, save, notify, agent, persona_audit, audience_rows, vault_generate_password, vault_fill_login, await_owner, email_confirm_wait, await_email, audience_row_status, demo_chat, email_send, email, microsoft_meeting, recording_start, recording_stop_save, recording_caption, recording_subtitle, recording_crop, recording_pan, recording_zoom, recording_zoom_out, recording_highlight, recording_cursor, recording_marker, recording_chapter, recording_transition, recording_speed, recording_settings, recording_pause, recording_resume, recording_rewind, recording_replay. Account values use {{account.NAME}}; profile values use {{company.name}}, {{company.site}}, {{company.email}}, {{owner.name}}; API keys remain {{secret.NAME}}. Without a program the AI writes it.",
+                                        "description": "optional scenario: {start_url?, steps:[{op, …}]}; ops: use, collection_algorithm, site_read, email_listing_renewal, site_write, web_mentions, web_search, goto, back, reload, check_auth, page_state, stripe_setup, await_user, ask_owner, auth_check, site_lookup, crewell_search, page_html, watchdog, dismiss, dismiss_overlays, click, click_text, type, set_value, clear, select, check, press, hover, mouse, scroll, wait, wait_until, get, publication_match, publication_fail, publication_readback, publication_diagnostics, extract, extract_list, video_ideas_validate, feed, fetch, api, currency_rates, freelancehunt_bid_pricing, tgstat, telemetr, apify, json_list, storage_get, open_tab, close_tab, download, upload, screenshot, coremind_fetch, image_generate, replicate_run, video_generate, video_talking, together_run, video_from_text, video_compose, video_broll, carousel_render, image_from_reference, tg_join, tg_fetch, tg_search, tg_send, tg_post, tg_admin_channels, tg_discover, add_target, audience_fetch, youtube, youtube_upload, instagram_publish, threads_publish, tiktok_publish, youtube_comments_collect, facebook_page_comments_collect, comment_gate, telegram_discussion_comments_read, youtube_comment_reply, linkedin_post, youtube_transcript, transcribe, phone_publish, phone_recipe, phone_read, threads_comments_read, threads_reply_post, threads_phone_follow, threads_phone_bio, for_each, if, router, repeat, break, try, call, jump, pause, stop, hold, resolve_site_hold, set, calc, regex, date, match, filter, dedupe, push, keep, data_store, decide, classify, platform_policy_check, persona_reply, ai, ai_fill_form, dialog_inbound, dialog_unread_check, save, notify, agent, persona_audit, audience_rows, vault_generate_password, vault_fill_login, await_owner, email_confirm_wait, await_email, audience_row_status, demo_chat, email_send, email, microsoft_meeting, recording_start, recording_stop_save, recording_caption, recording_subtitle, recording_crop, recording_pan, recording_zoom, recording_zoom_out, recording_highlight, recording_cursor, recording_marker, recording_chapter, recording_transition, recording_speed, recording_settings, recording_pause, recording_resume, recording_rewind, recording_replay. Account values use {{account.NAME}}; profile values use {{company.name}}, {{company.site}}, {{company.email}}, {{owner.name}}; API keys remain {{secret.NAME}}. Without a program the AI writes it.",
                                         "properties": {
                                             "start_url": {
                                                 "type": "string"
@@ -1455,6 +1458,7 @@
                                                                 "threads_publish",
                                                                 "tiktok_publish",
                                                                 "youtube_comments_collect",
+                                                                "facebook_page_comments_collect",
                                                                 "comment_gate",
                                                                 "telegram_discussion_comments_read",
                                                                 "youtube_comment_reply",

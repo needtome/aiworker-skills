@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "aiworker-reference-videos": {
+      "type": "http",
+      "url": "https://kra.name/app/api/mcp/reference-video"
+    }
+  }
+}

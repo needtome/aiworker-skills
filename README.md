@@ -28,6 +28,8 @@ Everything above can be set up from your Codex or Claude through this skill and 
 - **The skill** — `plugins/aiworker/skills/aiworker/`. Works in Claude Code, Codex and Claude in the browser or the app.
   Ready archive: [aiworker-skill.zip](https://github.com/needtome/aiworker-skills/releases/latest/download/aiworker-skill.zip).
 - **The MCP server** of your account — `https://kra.name/app/api/mcp`, configured in `plugins/aiworker/.mcp.json`.
+- **AI Worker — Sites** — a separate OAuth-scoped plugin for connected sites and content plans only: `plugins/aiworker-sites/`, endpoint `https://kra.name/app/api/mcp/sites`.
+- **AI Worker — Reference Videos** — a separate OAuth-scoped plugin for extension readiness and owner-armed Recorder capture: `plugins/aiworker-reference-videos/`, endpoint `https://kra.name/app/api/mcp/reference-video`.
 - **A Claude Code plugin** — the skill and the MCP server in one install (`.claude-plugin/marketplace.json`).
 
 Two ways to work:
@@ -196,6 +198,8 @@ Codex или Claude настраивать аккаунт AI Worker по ваш�
 ## Что здесь
 
 - **Скил** — `plugins/aiworker/skills/aiworker/`. Работает в Claude Code, Codex и Claude в браузере или приложении.
+- **AI Worker — Сайты** — отдельный узкий OAuth-плагин для подключённых сайтов и контент-плана: `plugins/aiworker-sites/`, `https://kra.name/app/api/mcp/sites`.
+- **AI Worker — Справочные видео** — отдельный узкий OAuth-плагин для проверки расширений и записи через взведённый владельцем Recorder: `plugins/aiworker-reference-videos/`, `https://kra.name/app/api/mcp/reference-video`.
   Готовый архив: [aiworker-skill.zip](https://github.com/needtome/aiworker-skills/releases/latest/download/aiworker-skill.zip).
 - **MCP-сервер** вашего аккаунта — `https://kra.name/app/api/mcp`, настройка в `plugins/aiworker/.mcp.json`.
 - **Плагин Claude Code** — скил и MCP-сервер одной установкой (`.claude-plugin/marketplace.json`).

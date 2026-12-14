@@ -1,0 +1,26 @@
+---
+name: aiworker-reference-videos
+description: Check AI Worker and AI Worker Recorder installation and connection, then guide owner-authorized reference-video capture in a selected browser or Android device.
+---
+
+# AI Worker — Справочные видео
+
+Use only the `aiworker-reference-videos` MCP connection. The server permits extension readiness checks, installation guidance, the recording guide, `recorder_read` for status/files/settings, and `recorder_control` for a small list of capture actions. Browser attachment is limited to the owner's selected client browser after Recorder is armed; arbitrary browser commands and general page reading are rejected.
+
+## Readiness check
+
+1. Call `browser_targets`; check the selected browser's `online`, `mcp_allowed`, AI Worker extension and Recorder status. If the browser is not known, ask which browser (Chrome, Edge, Brave, Opera or Yandex).
+2. Call `browser_extensions_install` with the selected browser if an extension is missing. Official downloads: [AI Worker extension](https://kra.name/app/downloads/aiworker-extension-chrome.zip) and [AI Worker Recorder](https://kra.name/app/downloads/aiworker-recorder-chrome.zip). The panel's browser permission is at [Browsers](https://kra.name/app/panel/browsers). Never request or paste an API key in chat.
+3. Do not promise recording until both extensions are installed, the browser is online and connected, and Recorder is armed on the chosen tab. Ask the owner to click the Recorder icon and verify the armed state. For Android, the owner must accept the system screen-capture consent.
+
+## Recording workflow
+
+1. Call `video_recording_guide` and follow the current server guide. The browser extension controls the owner's selected page; Recorder captures the screen, cursor, narration and subtitles. The phone path requires owner consent. Never use this plugin to browse a site or make unrelated changes.
+2. Prepare a short scene list. Each scene states its goal, URL/screen, visible action, narration and visible result. Use real representative data, not secrets. Record each requested interface language separately.
+3. Before capture, use `recorder_read {action:"recording_settings_get"}` to verify Recorder settings and privacy choices. Privacy masking is off by default; change it only when the owner requested it. Keep passwords, one-time codes, tokens, keys and private customer data out of frame.
+4. Use `recorder_control` with the supported actions from `video_recording_guide`: `recording_start`, pause/resume, marker/caption/highlight, rewind, and stop/save. Refresh any browser references after the page changes. Keep screens still long enough to read. If a segment is wrong, use the supported rewind action rather than replaying unrelated steps.
+5. Use `recorder_read {action:"recording_status"}` to verify the take, then disarm Recorder and release the browser session. Do not claim a final video passed checks that were not run. This plugin does not upload the recording to third parties.
+
+## Privacy and permissions
+
+This plugin accesses extension readiness, the selected client browser's Recorder capture session, recording status and the capture the owner chose to save. It does not expose general website browsing, account data, content plans, automations, chats, messaging, billing or API keys. A visible page may contain personal data; check the frame before recording and use only an owner-authorized account and test/preview site.

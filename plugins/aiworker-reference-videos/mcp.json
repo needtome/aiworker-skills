@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "aiworker-reference-videos": {
+      "type": "streamable-http",
+      "url": "https://kra.name/app/api/mcp/reference-video",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "baseScopes": [
+              "reference-video"
+            ],
+            "resource": "https://kra.name/app/api/mcp/reference-video"
+          }
+        }
+      }
+    }
+  }
+}

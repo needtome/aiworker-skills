@@ -1,0 +1,11 @@
+{
+  "name": "aiworker-reference-videos",
+  "version": "1.0.0",
+  "description": "Record reference and training videos with AI Worker and AI Worker Recorder.",
+  "author": {
+    "name": "AI Worker (kra.name)"
+  },
+  "homepage": "https://kra.name/integrations/",
+  "repository": "https://github.com/needtome/aiworker-skills",
+  "license": "MIT"
+}

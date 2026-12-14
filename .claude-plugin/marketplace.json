@@ -1,12 +1,22 @@
 {
   "name": "aiworker-skills",
   "owner": { "name": "AI Worker (kra.name)", "url": "https://kra.name/integrations/" },
-  "description": "Skills and the MCP server for AI Worker (kra.name): set up AI employee tasks, web chats, personas, contact collections and dialog scenarios from Claude Code.",
+  "description": "Narrowly scoped AI Worker MCP plugins for connected sites and reference-video recording, plus the general account plugin.",
   "plugins": [
     {
       "name": "aiworker",
       "source": "./plugins/aiworker",
       "description": "The AI Worker skill (settings files aiworker.bundle/1) and the account's MCP server (needs AIWORKER_API_KEY)"
+    },
+    {
+      "name": "aiworker-sites",
+      "source": "./plugins/aiworker-sites",
+      "description": "Connected sites and content plans only; OAuth scope sites."
+    },
+    {
+      "name": "aiworker-reference-videos",
+      "source": "./plugins/aiworker-reference-videos",
+      "description": "AI Worker Recorder setup and owner-armed reference-video capture only; OAuth scope reference-video."
     }
   ]
 }

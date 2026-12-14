@@ -1,0 +1,11 @@
+{
+  "name": "aiworker-sites",
+  "version": "1.0.0",
+  "description": "Manage connected client websites and content plans through AI Worker.",
+  "author": {
+    "name": "AI Worker (kra.name)"
+  },
+  "homepage": "https://kra.name/integrations/",
+  "repository": "https://github.com/needtome/aiworker-skills",
+  "license": "MIT"
+}

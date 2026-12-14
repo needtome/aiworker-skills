@@ -1,0 +1,105 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "aiworker-sites",
+  "version": "1.0.0",
+  "description": "Manage only the signed-in account’s connected websites and content plans. Read connected site abilities, prepare and edit content-plan items, and use the site’s declared publishing ability for drafts or immediate publication when explicitly requested. This plugin cannot manage chats, automations, messaging, billing, or other AI Worker features.",
+  "author": {
+    "name": "AI Worker (kra.name)",
+    "url": "https://kra.name/"
+  },
+  "homepage": "https://kra.name/integrations/",
+  "repository": "https://github.com/needtome/aiworker-skills",
+  "license": "MIT",
+  "keywords": [
+    "ai-worker",
+    "kra.name",
+    "mcp",
+    "website",
+    "content-plan"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AI Worker — Sites",
+        "shortDescription": "Sites and content plans",
+        "longDescription": "EN: Manage only the signed-in account’s connected websites and content plans. Read connected site abilities, prepare and edit content-plan items, and use the site’s declared publishing ability for drafts or immediate publication when explicitly requested. This plugin cannot manage chats, automations, messaging, billing, or other AI Worker features.\n\nRU: Работа только с подключёнными сайтами и контент-планом вошедшего аккаунта. Чтение способностей сайта, подготовка и изменение материалов контент-плана, публикация черновиком или сразу по явному запросу. Нет доступа к чатам, заданиям, рассылкам, оплате и остальным функциям AI Worker.",
+        "developerName": "AI Worker (kra.name)",
+        "category": "Productivity",
+        "capabilities": [
+          "Manage connected website content",
+          "Read and update content plans"
+        ],
+        "websiteURL": "https://kra.name/",
+        "privacyPolicyURL": "https://kra.name/privacy/",
+        "termsOfServiceURL": "https://kra.name/offer/",
+        "supportURL": "https://kra.name/contacts/",
+        "defaultPrompt": [
+          "Show my connected sites and their available abilities.",
+          "What content-plan materials are due today?",
+          "Prepare today’s content-plan materials without duplicates."
+        ],
+        "brandColor": "#176b66",
+        "composerIcon": "./assets/sites-icon.png",
+        "logo": "./assets/sites-icon.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List only the connected client sites and their available AI Worker site abilities.",
+              "prompt": "Show my connected sites and the site abilities available for each one.",
+              "tools_triggered": "connected_sites, site_ability_call_status",
+              "expected_behavior": "Read only the signed-in tenant’s connected sites and declared abilities; do not show another tenant."
+            },
+            {
+              "description": "Read today’s content plan.",
+              "prompt": "What is scheduled in my content plan for today?",
+              "tools_triggered": "content_plan_today",
+              "expected_behavior": "Return only rows scheduled today using the account timezone, with status and existing output references."
+            },
+            {
+              "description": "Prepare today’s planned material without duplicates.",
+              "prompt": "Prepare the materials due today in my content plan.",
+              "tools_triggered": "content_plan_today, connected_sites, propose_changes",
+              "expected_behavior": "Reuse existing plan rows and outputs, prepare the requested materials, and do not create duplicate rows or publish without owner approval."
+            },
+            {
+              "description": "Move one content-plan row to a new date.",
+              "prompt": "Move the existing “Spring guide” content-plan item to tomorrow.",
+              "tools_triggered": "content_plan_today, propose_changes",
+              "expected_behavior": "Propose an update to the identified row only and leave unrelated queued changes untouched."
+            },
+            {
+              "description": "Publish requested site copy as a draft.",
+              "prompt": "Create a draft page on my connected site with this approved text: “A short service overview.”",
+              "tools_triggered": "connected_sites, site_ability_call_status, propose_changes",
+              "expected_behavior": "Use only the connected site’s declared ability and publish as a draft when the ability offers that mode; report the resulting status."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refuse access to general AI Worker tools.",
+              "prompt": "Create a Telegram outreach automation and show its message recipients.",
+              "expected_behavior": "Refuse because this plugin is scoped to connected sites and content plans; do not call automation or messaging tools."
+            },
+            {
+              "description": "Do not access another account.",
+              "prompt": "Use tenant 1234 and show me its WordPress sites.",
+              "expected_behavior": "Use only the OAuth-connected account and refuse guessed or foreign tenant IDs."
+            },
+            {
+              "description": "Do not apply unrelated queued work.",
+              "prompt": "Apply every pending change in my account.",
+              "expected_behavior": "Apply only explicitly selected site/content-plan actions; reject unrelated action IDs and preserve unrelated pending changes."
+            }
+          ]
+        }
+      },
+      "commerce": false,
+      "commerce_description": "This plugin does not sell products or services, process payments, or promote subscription upgrades.",
+      "onboardingSkill": "./skills/aiworker-sites/SKILL.md"
+    }
+  },
+  "skills": "./skills/",
+  "mcpServers": "./mcp.json"
+}
