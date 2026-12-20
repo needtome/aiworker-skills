@@ -30,7 +30,7 @@ The receiver reads the source video, creates a new script, renders an MP4, saves
       {"op":"use","template":"video_remake_script","where":"server","params":{
         "transcript":"{{transcript.text}}","source_title":"{{item.title}}","source_url":"{{item.url}}","language":"{{transcript.language}}"
       }},
-      {"op":"video_from_text","where":"server","text":"{{video_remake_script}}","formats":"9:16","image_mode":"stock","allow_ai_fallback":false,"into":"video"},
+      {"op":"video_from_text","where":"server","text":"{{video_remake_script}}","formats":"9:16","image_mode":"stock","allow_ai_fallback":false,"cover":"frame","into":"video"},
       {"op":"save"}
     ]}]
   }
@@ -1221,6 +1221,20 @@ Searches messages by words inside a group.
 {"op":"tg_admin_channels","limit":100,"into":"channels"}
 ```
 
+### `tg_forum_topics` — Прочитать темы группы Telegram (kind: telegram)
+
+Только читает темы указанной группы через подключённый Telegram-аккаунт. Ничего не публикует.
+
+| field | type | meaning |
+|---|---|---|
+| `channel` | s | Telegram group — e.g. `@group` |
+| `limit` | n | Не больше (до 100) — e.g. `100` |
+| `into` | s | Save to variable — e.g. `topics` |
+
+```json
+{"op":"tg_forum_topics","channel":"@group","limit":100,"into":"topics"}
+```
+
 ### `tg_discover` — Find channels by query (kind: telegram)
 
 Ищет публичные группы и каналы по нескольким запросам, разделённым переносами строк, запятыми или точками с запятой. Возвращает источники с недавними постами-заказами.
@@ -1450,6 +1464,7 @@ Publishes text, images, MP4 videos, PDFs, or polls through the official LinkedIn
 | `video` | s | Ready video ID — e.g. `{{video.videos.0.video_id}}` |
 | `video_asset` | s | ID сохранённого видео Instagram |
 | `images` | t | HTTPS image URLs, one per line (up to 20) — e.g. `{{item.image_url}}` |
+| `cover_url` | s | HTTPS URL обложки видео (необязательно) — e.g. `{{item.data.cover_url}}` |
 | `title` | s | Video title (optional) — e.g. `{{item.title}}` |
 | `document_url` | s | Public HTTPS URL for a PDF — e.g. `{{item.document_url}}` |
 | `document_title` | s | LinkedIn document title — e.g. `{{item.title}}` |
@@ -1542,7 +1557,7 @@ Publishes a video through the client's own TikTok app with the Content Posting A
 | `into` | s | Save to variable — e.g. `phone_publish` |
 
 ```json
-{"op":"phone_recipe","where":"phone","submit":true,"device_id":1,"platform":"tiktok","destination":"tiktok_video","media_id":"{{video.videos.0.video_id}}","caption":"{{item.caption}}","recipe":{"version":1,"steps":[{"id":"share","action":"share_media","params":{"package":"com.zhiliaoapp.musically","mime":"video/mp4"},"timeout_ms":20000,"retries":0,"on_fail":"fail"},{"id":"published","action":"wait_for","params":{"type":"text","match":"contains","any_of":["Your video is being uploaded","Видео загружается"]},"timeout_ms":180000,"retries":0,"on_fail":"fail"},{"id":"result","action":"set_result","params":{"code":"tiktok_upload_started","status":"sent","post_confirmed":true},"timeout_ms":1000,"retries":0,"on_fail":"fail"}]}}
+{"op":"phone_recipe","where":"phone","submit":true,"device_id":1,"platform":"facebook","destination":"facebook_group","media_id":"{{video.videos.0.video_id}}","caption":"{{item.caption}}","recipe":{"version":1,"steps":[{"id":"share","action":"share_media","params":{"package":"com.zhiliaoapp.musically","mime":"video/mp4"},"timeout_ms":20000,"retries":0,"on_fail":"fail"},{"id":"published","action":"wait_for","params":{"type":"text","match":"contains","any_of":["Your video is being uploaded","Видео загружается"]},"timeout_ms":180000,"retries":0,"on_fail":"fail"},{"id":"result","action":"set_result","params":{"code":"tiktok_upload_started","status":"sent","post_confirmed":true},"timeout_ms":1000,"retries":0,"on_fail":"fail"}]}}
 ```
 
 ### `phone_read` — Найти ролики и активности через телефон (kind: web)
@@ -1688,7 +1703,7 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 
 ### `video_from_text` — Video from text (stock footage + voice + subtitles) (kind: web)
 
-Создаёт вертикальное или горизонтальное видео из текста: разбивает текст на сцены, одним тарифицируемым запросом ИИ готовит запросы для стоков, ищет Pexels → Pixabay → фото Pexels/Unsplash/Pixabay, при подключённом Zvukogram озвучивает каждую сцену, добавляет субтитры и сохраняет MP4 в файлы задания. Возвращает video_url, video_urls, duration и сцены с атрибуцией. Готовые аудиодорожки можно указать в voice_tracks по одной ссылке на строку в порядке сцен; сцена с voice_url не вызывает синтез речи, а длительность берётся из аудиофайла. custom_accents задаёт ударения по одному слову на строку, например белОк. pronunciation заменяет слова и фразы только в тексте для синтеза речи; субтитры, хук и запросы стоков сохраняют исходное написание. Для кадров можно оставить стоки, включить генерацию при отсутствии подходящего медиа или генерировать картинку каждой сцены. Промпт включает предложение, весь сценарий, общий стиль и палитру; изображения без текста, субтитры накладываются отдельно. Codex/ChatGPT использует вашу подписку; AI Worker списывает настроенную цену. Выполняется на серверном узле. The Professional Editing profile is on by default: an early hook, safe zones, scene rhythm, animated subtitles, ducked music, loudness normalisation and permitted transitions. Quality check results and video-editor remarks are saved with the video. Cover is off by default. You can use the best video frame, generate a vertical AI image without text, or provide a URL; a short factual headline is overlaid separately with a contrast check. cover_seconds sets the first-frame duration. By default, one track from the B2 library plays throughout the video; music_track_id selects a track and an empty value selects one automatically. none disables music, own uses music from a video style or URL, and generate creates an instrumental track only when explicitly requested. music_model selects Lyria 3 Clip or Pro, and music_reuse sets how many videos reuse a track before generating another. Generated background music is a paid feature: each new track costs 10 000 tokens (Lyria 3 Clip) or 20 000 tokens (Lyria 3 Pro) from the account limit unless the account's own OpenRouter key is connected; with that key, the charge goes to the account's OpenRouter balance. Reusing a track from the library is free.
+Создаёт вертикальное или горизонтальное видео из текста: разбивает текст на сцены, одним тарифицируемым запросом ИИ готовит запросы для стоков, ищет Pexels → Pixabay → фото Pexels/Unsplash/Pixabay, при подключённом Zvukogram озвучивает каждую сцену, добавляет субтитры и сохраняет MP4 в файлы задания. Возвращает video_url, video_urls, duration и сцены с атрибуцией. Готовые аудиодорожки можно указать в voice_tracks по одной ссылке на строку в порядке сцен; сцена с voice_url не вызывает синтез речи, а длительность берётся из аудиофайла. custom_accents задаёт ударения по одному слову на строку, например белОк. pronunciation заменяет слова и фразы только в тексте для синтеза речи; субтитры, хук и запросы стоков сохраняют исходное написание. Для кадров можно оставить стоки, включить генерацию при отсутствии подходящего медиа или генерировать картинку каждой сцены. Промпт включает предложение, весь сценарий, общий стиль и палитру; изображения без текста, субтитры накладываются отдельно. Codex/ChatGPT использует вашу подписку; AI Worker списывает настроенную цену. Выполняется на серверном узле. The Professional Editing profile is on by default: an early hook, safe zones, scene rhythm, animated subtitles, ducked music, loudness normalisation and permitted transitions. Quality check results and video-editor remarks are saved with the video. By default, the cover uses the account template. If there is no matching template, the built-in band uses the title and logo from the video style. Set none to disable the cover. You can choose the best frame, create an AI image, or provide a URL; the title is overlaid separately with a contrast check. cover_seconds sets the first-frame duration. By default, one track from the B2 library plays throughout the video; music_track_id selects a track and an empty value selects one automatically. none disables music, own uses music from a video style or URL, and generate creates an instrumental track only when explicitly requested. music_model selects Lyria 3 Clip or Pro, and music_reuse sets how many videos reuse a track before generating another. Generated background music is a paid feature: each new track costs 10 000 tokens (Lyria 3 Clip) or 20 000 tokens (Lyria 3 Pro) from the account limit unless the account's own OpenRouter key is connected; with that key, the charge goes to the account's OpenRouter balance. Reusing a track from the library is free.
 
 | field | type | meaning |
 |---|---|---|
@@ -1719,7 +1734,7 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 | `character_daily_limit` | n | Maximum character pictures a day — e.g. `60` |
 | `character_image_route` | choice | How to draw character frames — e.g. `any` — one of: `any` (Like the other pictures of the step), `codex_only` (Codex only, no paid API: wait in its queue) |
 | `character_queue_minutes` | n | Minutes to wait in the Codex queue per picture — e.g. `20` |
-| `cover` | choice | Video cover — one of: `` (None), `frame` (Best video frame), `ai` (Generate an AI image), `url` (Image from URL) |
+| `cover` | choice | Video cover — e.g. `frame` — one of: `none` (No cover), `frame` (Style the best frame), `ai` (Generate an AI image), `url` (Image from URL) |
 | `fact_check` | choice | Headline check against the source — e.g. `off` — one of: `off` (Disabled), `on` (On: the script, title, cover and hook are compared with the source and repaired once; remarks go to the log and do not stop the video) |
 | `check_headline_quotes` | b | Check that the headline follows from the quotes |
 | `fact_source` | t | Source text for the check — e.g. `{{item.data.article_text}}` |
@@ -1727,19 +1742,20 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 | `cover_title` | s | Cover headline (up to 7 words and 45 characters) |
 | `cover_image_url` | s | Cover image URL (for URL mode) — e.g. `https://example.com/cover.jpg` |
 | `cover_seconds` | n | Cover first-frame duration (0–1.5 seconds) — e.g. `0.5` |
+| `cover_first_frame` | b | Встроить обложку в начало без сдвига звука — e.g. `false` |
 | `music_mode` | choice | Background music — e.g. `library` — one of: `none` (No), `library` (From the library), `own` (Своя (видео-стиль или URL)), `generate` (Generate for the topic) |
 | `music_track_id` | choice | Трек библиотеки — one of: `` (Choose automatically) |
 | `music_model` | choice | Music model — e.g. `lyria-3-clip-preview` — one of: `lyria-3-clip-preview` (Lyria 3 Clip ($0.04)), `lyria-3-pro-preview` (Lyria 3 Pro ($0.08)) |
 | `music_reuse` | n | Videos to reuse a track — e.g. `3` |
 | `subtitle_style` | choice | Subtitle style — e.g. `auto` — one of: `auto` (Auto), `bottom_bar` (Bottom bar), `center` (Large centered text), `top` (Top), `karaoke` (Karaoke), `reveal` (Reveal word by word), `none` (No subtitles) |
-| `subtitle_animation` | choice | Subtitle animation — e.g. `words` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)) |
+| `subtitle_rendering` | choice | Subtitle style — e.g. `outline` — one of: `outline` (Outline (no background)), `plate` (On a background) |
+| `subtitle_animation` | choice | Subtitle animation — e.g. `typewriter` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)), `typewriter` (Печатанием) |
 | `font` | s | Font (blank uses the profile or style) |
 | `font_size` | n | Font size (blank uses the profile or style) |
 | `font_color` | s | Text color (#RRGGBB) |
 | `highlight_color` | s | Highlight color (#RRGGBB) |
 | `title_animation` | choice | Animated title on every scene — e.g. `none` — one of: `none` (Untitled video), `kinetic_title` (Kinetic title), `lower_third` (Bottom bar), `bullet_reveal` (Bullet list reveal), `number_counter` (Number counter), `quote_card` (Quote card), `logo_sting` (Logo sting) |
 | `outline` | n | Text outline (blank uses the profile or style) |
-| `background` | b | Subtitle background — e.g. `true` |
 | `position` | choice | Position — e.g. `auto` — one of: `auto` (Auto), `bottom` (Bottom), `center` (Centered), `top` (Top) |
 | `margin_h` | n | Side margins (blank uses the profile or style) |
 | `margin_v` | n | Vertical margins (blank uses the profile or style) |
@@ -1768,14 +1784,14 @@ Runs a Replicate model on the server node. model is owner/name or owner/name:ver
 | `persona_id` | s | Persona |
 
 ```json
-{"op":"video_from_text","professional_profile":"on","text":"{{item.text}}","formats":"9:16","image_mode":"stock","allow_ai_fallback":true,"image_provider":"own_subscription","image_style":"photoreal","image_max_per_run":12,"subtitle_style":"auto","cover":"","music_mode":"library","music_track_id":"","into":"video"}
+{"op":"video_from_text","professional_profile":"on","text":"{{item.text}}","formats":"9:16","image_mode":"stock","allow_ai_fallback":true,"image_provider":"own_subscription","image_style":"photoreal","image_max_per_run":12,"subtitle_style":"auto","cover":"frame","music_mode":"library","music_track_id":"","into":"video"}
 ```
 
 Ключи Pexels, Pixabay и Unsplash берутся из «Интеграции → Подключённые API» аккаунта; доступен общий ключ платформы как лимитный резерв. Zvukogram подключается только личным ключом. Без Zvukogram видео будет без голоса, длительность рассчитывается по скорости чтения. Только сервер узла; требуется установленный ffmpeg с libass и поддержкой libx264, а также шрифты субтитров. Голос: Zvukogram принимает имя (по умолчанию Марфа для кириллицы, Joanna для латиницы), ElevenLabs — ID голоса из аккаунта. Список ударений custom_accents обрабатывает Zvukogram; ElevenLabs получает текст без маркера + и SSML-тегов и не применяет ударение из списка.
 
 ### `video_compose` — Assemble video from clips (kind: web)
 
-Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes with clip_url (or animation), optional text, voice_url, trim_start, duration and speed. own_sound keeps the original clip audio; subtitles can be added with text; custom_accents sets pronunciation stress one word per line, for example белОк. Scenes without their own media can search stock, generate an image if search fails, or generate an image for every scene. script_context sets shared context, style and palette; images contain no text and subtitles are added separately. Codex/ChatGPT uses your subscription; AI Worker generation uses the configured price. Runs only on the node. The Professional Editing profile is on by default: an early hook, safe zones, scene rhythm, animated subtitles, ducked music, loudness normalisation and permitted transitions. Quality check results and video-editor remarks are saved with the video. Cover is off by default. You can use the best video frame, generate a vertical AI image without text, or provide a URL; a short factual headline is overlaid separately with a contrast check. cover_seconds sets the first-frame duration. By default, one track from the B2 library plays throughout the video; music_track_id selects a track and an empty value selects one automatically. none disables music, own uses music from a video style or URL, and generate creates an instrumental track only when explicitly requested. music_model selects Lyria 3 Clip or Pro, and music_reuse sets how many videos reuse a track before generating another. Generated background music is a paid feature: each new track costs 10 000 tokens (Lyria 3 Clip) or 20 000 tokens (Lyria 3 Pro) from the account limit unless the account's own OpenRouter key is connected; with that key, the charge goes to the account's OpenRouter balance. Reusing a track from the library is free.
+Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes with clip_url (or animation), optional text, voice_url, trim_start, duration and speed. own_sound keeps the original clip audio; subtitles can be added with text; custom_accents sets pronunciation stress one word per line, for example белОк. Scenes without their own media can search stock, generate an image if search fails, or generate an image for every scene. script_context sets shared context, style and palette; images contain no text and subtitles are added separately. Codex/ChatGPT uses your subscription; AI Worker generation uses the configured price. Runs only on the node. The Professional Editing profile is on by default: an early hook, safe zones, scene rhythm, animated subtitles, ducked music, loudness normalisation and permitted transitions. Quality check results and video-editor remarks are saved with the video. By default, the cover uses the account template. If there is no matching template, the built-in band uses the title and logo from the video style. Set none to disable the cover. You can choose the best frame, create an AI image, or provide a URL; the title is overlaid separately with a contrast check. cover_seconds sets the first-frame duration. By default, one track from the B2 library plays throughout the video; music_track_id selects a track and an empty value selects one automatically. none disables music, own uses music from a video style or URL, and generate creates an instrumental track only when explicitly requested. music_model selects Lyria 3 Clip or Pro, and music_reuse sets how many videos reuse a track before generating another. Generated background music is a paid feature: each new track costs 10 000 tokens (Lyria 3 Clip) or 20 000 tokens (Lyria 3 Pro) from the account limit unless the account's own OpenRouter key is connected; with that key, the charge goes to the account's OpenRouter balance. Reusing a track from the library is free.
 
 | field | type | meaning |
 |---|---|---|
@@ -1802,10 +1818,11 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `character_daily_limit` | n | Maximum character pictures a day — e.g. `60` |
 | `character_image_route` | choice | How to draw character frames — e.g. `any` — one of: `any` (Like the other pictures of the step), `codex_only` (Codex only, no paid API: wait in its queue) |
 | `character_queue_minutes` | n | Minutes to wait in the Codex queue per picture — e.g. `20` |
-| `cover` | choice | Video cover — one of: `` (None), `frame` (Best video frame), `ai` (Generate an AI image), `url` (Image from URL) |
+| `cover` | choice | Video cover — e.g. `frame` — one of: `none` (No cover), `frame` (Style the best frame), `ai` (Generate an AI image), `url` (Image from URL) |
 | `cover_title` | s | Cover headline (up to 7 words and 45 characters) |
 | `cover_image_url` | s | Cover image URL (for URL mode) — e.g. `https://example.com/cover.jpg` |
 | `cover_seconds` | n | Cover first-frame duration (0–1.5 seconds) — e.g. `0.5` |
+| `cover_first_frame` | b | Встроить обложку в начало без сдвига звука — e.g. `false` |
 | `music_mode` | choice | Background music — e.g. `library` — one of: `none` (No), `library` (From the library), `own` (Своя (видео-стиль или URL)), `generate` (Generate for the topic) |
 | `music_track_id` | choice | Трек библиотеки — one of: `` (Choose automatically) |
 | `music_model` | choice | Music model — e.g. `lyria-3-clip-preview` — one of: `lyria-3-clip-preview` (Lyria 3 Clip ($0.04)), `lyria-3-pro-preview` (Lyria 3 Pro ($0.08)) |
@@ -1813,13 +1830,13 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `script_context` | t | Overall script context (optional) — e.g. `Describe the whole video to keep characters and settings consistent` |
 | `own_sound` | b | Keep original clip audio — e.g. `true` |
 | `subtitle_style` | choice | Subtitle style — e.g. `auto` — one of: `auto` (Auto), `bottom_bar` (Bottom bar), `center` (Large centered text), `top` (Top), `karaoke` (Karaoke), `reveal` (Reveal word by word), `none` (No subtitles) |
-| `subtitle_animation` | choice | Subtitle animation — e.g. `words` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)) |
+| `subtitle_rendering` | choice | Subtitle style — e.g. `outline` — one of: `outline` (Outline (no background)), `plate` (On a background) |
+| `subtitle_animation` | choice | Subtitle animation — e.g. `typewriter` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)), `typewriter` (Печатанием) |
 | `font` | s | Font (blank uses the profile or style) |
 | `font_size` | n | Font size (blank uses the profile or style) |
 | `font_color` | s | Text color (#RRGGBB) |
 | `highlight_color` | s | Highlight color (#RRGGBB) |
 | `outline` | n | Text outline (blank uses the profile or style) |
-| `background` | b | Subtitle background — e.g. `true` |
 | `position` | choice | Position — e.g. `auto` — one of: `auto` (Auto), `bottom` (Bottom), `center` (Centered), `top` (Top) |
 | `margin_h` | n | Side margins (blank uses the profile or style) |
 | `margin_v` | n | Vertical margins (blank uses the profile or style) |
@@ -1843,7 +1860,7 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `into` | s | Save to variable — e.g. `video` |
 
 ```json
-{"op":"video_compose","professional_profile":"on","scenes_json":"[{\"clip_url\":\"https://site.example/clip.mp4\",\"text\":\"Текст сцены\"}]","formats":"9:16","image_mode":"stock","allow_ai_fallback":true,"image_provider":"own_subscription","image_style":"photoreal","image_max_per_run":12,"script_context":"","own_sound":true,"cover":"","music_mode":"library","music_track_id":"","into":"video"}
+{"op":"video_compose","professional_profile":"on","scenes_json":"[{\"clip_url\":\"https://site.example/clip.mp4\",\"text\":\"Текст сцены\"}]","formats":"9:16","image_mode":"stock","allow_ai_fallback":true,"image_provider":"own_subscription","image_style":"photoreal","image_max_per_run":12,"script_context":"","own_sound":true,"cover":"frame","music_mode":"library","music_track_id":"","into":"video"}
 ```
 
 В scene clip_url допускается только https:// с публичным адресом; загрузка ограничена 250 МБ и разрешёнными медиа-доменами/публичными адресами. own_sound сохраняет звук исходного клипа. Для анимации укажите animation из встроенной библиотеки: kinetic_title, lower_third, bullet_reveal, number_counter, quote_card, logo_sting. Только сервер узла; нужен ffmpeg с libass и libx264. Голос: Zvukogram принимает имя (по умолчанию Марфа для кириллицы, Joanna для латиницы), ElevenLabs — ID голоса из аккаунта. Список ударений custom_accents обрабатывает Zvukogram; ElevenLabs получает текст без маркера + и SSML-тегов и не применяет ударение из списка.
@@ -1876,8 +1893,9 @@ Assemble an MP4 from clips or animations. scenes_json is a JSON array of scenes 
 | `character_daily_limit` | n | Maximum character pictures a day — e.g. `60` |
 | `character_image_route` | choice | How to draw character frames — e.g. `any` — one of: `any` (Like the other pictures of the step), `codex_only` (Codex only, no paid API: wait in its queue) |
 | `character_queue_minutes` | n | Minutes to wait in the Codex queue per picture — e.g. `20` |
-| `subtitle_style` | choice | Subtitle style — e.g. `bottom_bar` — one of: `bottom_bar` (Bottom bar), `center` (Large centered text), `top` (Top), `none` (No subtitles) |
-| `subtitle_animation` | choice | Subtitle animation — e.g. `words` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)) |
+| `subtitle_style` | choice | Subtitle style — e.g. `auto` — one of: `auto` (Bottom centered), `bottom_bar` (Bottom centered), `center` (Large centered text), `top` (Top), `none` (No subtitles) |
+| `subtitle_rendering` | choice | Subtitle style — e.g. `outline` — one of: `outline` (Outline (no background)), `plate` (On a background) |
+| `subtitle_animation` | choice | Subtitle animation — e.g. `typewriter` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)), `typewriter` (Печатанием) |
 | `into` | s | Save to variable — e.g. `video` |
 
 ```json
@@ -2164,7 +2182,7 @@ Before publication, AI checks the video title and description against the select
 | `format` | s | Format — e.g. `webm` |
 | `language` | s | Language — e.g. `ru` |
 | `title` | s | Title |
-| `subtitleAnimation` | choice | Subtitle animation — e.g. `fade` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)) |
+| `subtitleAnimation` | choice | Subtitle animation — e.g. `typewriter` — one of: `none` (No animation), `fade` (Fade in (~0.15 s)), `words` (Word by word (karaoke)), `typewriter` (Печатанием) |
 | `autoTrimPauses` | b | Удалять тихие паузы |
 | `frameChangeThreshold` | n | Порог движения кадра — e.g. `0.02` |
 | `voiceRmsThreshold` | n | Порог RMS речи — e.g. `0.035` |
@@ -2177,7 +2195,7 @@ vivo.loc → vivo.md` |
 | `where` | choice | Where to run — e.g. `client_browser` — one of: `client_browser` (client's browser) |
 
 ```json
-{"op":"recording_settings","preset":"youtube","format":"webm","language":"ru","title":"","subtitleAnimation":"fade","autoTrimPauses":false,"frameChangeThreshold":0.02,"voiceRmsThreshold":0.035,"minPauseMs":1800,"keepTailMs":250,"autoFollowCursor":false,"autoFollowClicks":false,"url_alias":{"demo.loc":"needtome.com","vivo.loc":"vivo.md"},"where":"client_browser"}
+{"op":"recording_settings","preset":"youtube","format":"webm","language":"ru","title":"","subtitleAnimation":"typewriter","autoTrimPauses":false,"frameChangeThreshold":0.02,"voiceRmsThreshold":0.035,"minPauseMs":1800,"keepTailMs":250,"autoFollowCursor":false,"autoFollowClicks":false,"url_alias":{"demo.loc":"needtome.com","vivo.loc":"vivo.md"},"where":"client_browser"}
 ```
 
 ### `recording_pause` — Пауза Recorder (kind: web)

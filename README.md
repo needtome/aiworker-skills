@@ -38,7 +38,8 @@ Two ways to work:
    a contact collection, a dialog scenario. You import it in the panel: *AI employee tasks → Import*. The file is
    checked first; nothing is created until you press *Import*. Any plan.
 2. **Connected (MCP).** The AI works with your account like the panel's setup wizard: it sees your chats and tasks,
-   proposes changes and applies them only after you agree. Needs an API key (any paid plan; the REST API itself is Business and above).
+   proposes changes and applies them only after you agree. Any paid plan includes full access to tasks and AI employees.
+   A free account with a website chat can use the separate chat-only MCP at `https://kra.name/app/api/mcp/chat` through OAuth; it can configure that chat but cannot access tasks or AI employees. See [chat MCP connection steps](https://kra.name/integrations/#online-chat-mcp). The REST API itself is Business and above.
 
 ## Install
 
@@ -210,7 +211,8 @@ Codex или Claude настраивать аккаунт AI Worker по ваш�
    контактов, сценарий диалогов. Вы загружаете его в панели: «Задания ИИ-сотрудникам» → «Импорт». Файл сначала
    проверяется, ничего не создаётся до кнопки «Импортировать». На любом тарифе.
 2. **Подключение (MCP).** ИИ работает с аккаунтом, как мастер настройки панели: видит чаты и задания, предлагает
-   изменения и применяет их только после вашего согласия. Нужен API-ключ (на любом оплаченном тарифе; сам REST API — с тарифа «Бизнес»).
+   изменения и применяет их только после вашего согласия. Любой оплаченный тариф включает полный доступ к заданиям и ИИ-сотрудникам.
+   Бесплатный аккаунт с онлайн-чатом на сайте может подключить отдельный MCP только для чата по OAuth: `https://kra.name/app/api/mcp/chat`. Он позволяет настраивать чат, но не открывает задания и ИИ-сотрудников. [Инструкция по подключению](https://kra.name/ru/integrations/#online-chat-mcp). Сам REST API доступен с тарифа «Бизнес».
 
 ## Установка
 

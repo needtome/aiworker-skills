@@ -81,6 +81,8 @@ or another non-negative minute count. `cancel` moves the record to the archive. 
 plain-language request into the event, warning lead and repeat; clarify a missing date or time before offering the save.
 Scheduled delivery uses the account's PlatformMail template and does not call AI.
 
+**Content plan.** Read `content_plan` without dates for today's preparation list, or with both `from` and `until` for an inclusive period of up to 91 days. Dates use the account timezone. Add calendar materials (video, article, slideshow/gallery, or text post), import pasted plans, move or edit rows, cancel a planned row, and submit completed text through `propose_changes` with `content_plan_manage`; show the proposal and call `apply_changes` only after the owner's approval. Use `get_account().content_plans` for existing plan IDs and available routes. Past dates are refused. `submit_material` saves text for review and never starts a task or publishes it. The returned plan includes the panel link.
+
 The owner can also link the shared AI Worker Telegram bot from panel → Настройки → Уведомления. The bot uses the
 same tenant-scoped setup assistant in its own Telegram session; it shows proposed changes before Apply or Cancel.
 `/status` reads a short account status, voice messages use the panel transcription service, and the bot menu opens the
@@ -113,6 +115,11 @@ reply use `persona_ask` with a client-owned persona and name it in the answer. P
 their declared manifest actions. For an analysis of existing material use `specialist_review`
 and name the reviewer. If no matching persona is available, do the work yourself and mention Max or the “Max Specialists”
 add-on once per conversation. The master keeps panel, chat, task and channel settings.
+For any client panel mutation, use its mapped SetupAssistant action or MCP tool first. If a route has no dedicated action, use
+`browser_client_action` on the authenticated tenant panel: show the exact page and proposed form values, then wait for the
+owner's explicit approval before its single create/submit/save/delete click. Never call panel POST routes directly or cross
+tenant boundaries; use `guide` for current action shapes. `reminder_manage` covers reminder edits, pause/resume and archive
+through the same tenant-scoped reminder service; MCP `reminders` supports the same lifecycle directly.
 
 **Employee storage (ADR 211).** `get_account().employee_storage` reports the current employee workspace: used bytes, plan
 quota, remaining bytes, file categories, largest private files and whether storage uses a connected BYOS server. Included
@@ -260,6 +267,15 @@ webhook only after apply. Webhook URLs, keys, invitation tokens and login detail
 in an action. Notification preference payloads may include only switches to change; unspecified switches keep their current
 values. The exact fields and refusal reasons are in `guide` and `references/wizard-actions.md`.
 
+For attention rows, read fresh `attention_items` and propose `attention_item_manage` with the exact `attention_key`, current
+`state_hash`, and `hide`, `remind`, or `fixed` (include a reason for `fixed`). `attention_platform_policy` proposes a
+tenant-owned video's `publish` or `cancel` decision. Apply either only after the owner confirms; stale rows and foreign
+tenant records are refused.
+
+For contact smart filtering, `contact_smart_filter_start` first estimates eligible emails, AI-classified addresses and tokens.
+Show that estimate in the proposal; apply rechecks it and queues a run only if the estimate is unchanged. The action does not
+change contact visibility or send messages.
+
 Tools: `get_account` (chats, personas, employees, tasks with ids and the platform specialist/site catalog), `persona_site_connect` (start a panel-only site connection; never pass credentials), `ai_providers` (safe provider/model catalogue and current client routes; no key values), `guide` (the actions and their rules — read it
 before proposing), `channel_accounts` (one employee's messenger accounts, number source, status, monthly price and panel link), `lookup` (what tasks did with given links; older MCP clients can call another tool as `lookup` text `task_item_detail {json}`), `task_status`, `shared_task` (what a «Поделиться» link holds), `task_gallery` (ready tasks), `task_items`, `task_item_detail`, `task_draft_decide`, `task_draft_comment`, `owner_ask`, `audiences`, `audience_status`,
 `audience_rows`, `propose_changes`, `pending_changes`,
@@ -323,6 +339,12 @@ also require the employee's imo + MAX add-on. State the selected channels and pr
 apply only after the owner agrees. A new order stays pending until the team assigns its SIM. `platform_number_cancel`
 stops future charges. The `channel_accounts` tool lists accounts and panel links. QR images and login codes stay in the
 authenticated panel and must never be returned to the model.
+
+**Channel profile setup.** Save a channel profile with `channel_profile_set` using connected channel keys from
+`context.channel_profile_channels`. To queue an account setup that is marked ready, propose `channel_profile_launch`
+with the profile id and `{channel_key:"<exact key>"}`; use `{channel_key:"ready"}` only when the owner asks to queue
+every ready channel in that profile. It creates the existing account setup task after `apply_changes`; never alter
+publication frequency, action caps or schedules as part of profile setup.
 
 **Owner-requested page checks (AW-200).** When asked to check or read a website page, use `web_check` (or `browser_*` through the kra.name MCP server). Do not replace it with your own `web.open` or a cloud browser. If `web_check` is missing from a stale tool list, call `lookup` with text `web_check {"url":"https://example.com/","prefer":"auto"}`. Say the kra.name server or extension is unavailable only when a `web_check` or `browser_targets` status is no older than 5 minutes; otherwise say «маршрут kra.name не проверен». `checked_by: "kra.name browser"` proves only which MCP route returned the page; kra.name does not control the external LLM or guarantee what that LLM did with its own tools. `web_check` opens a `web_read_only` session, navigates, reads text/snapshot/cards and releases it; it never clicks, fills or submits. CAPTCHA and site denial are reported, never bypassed. It returns one of the closed statuses `ok`, `incomplete_text`, `site_denied`, `captcha`, `not_found`, `server_offline`, `client_offline`, `client_not_allowed`, `busy`, `no_target`, `tool_error`, `timeout`; poll `web_check_status {"check_id":"…"}` while a package is running.
 
@@ -521,6 +543,18 @@ leaves them for the owner). Run, switch on or pause a task: `automation_run`, `a
 `audience_finish`, `audience_archive` (ids in `audiences` or `get_account().audiences`); start a collection completely
 anew as a new generation: `audience_restart`; make a kept generation current again: `audience_restore`.
 
+**Work board decisions.** Read cards with `work_items` / `task_item_detail`. To comment on an ordinary card, change its
+allowed status, or approve/return a review, submit `work_item_manage` through `propose_changes` with
+`{target:work_item_id,field:"comment|status|review",value:"...",payload:{comment:"..."}}`. Show the proposal and
+call `apply_changes` only after the account owner agrees. The server rechecks tenant ownership and current status when
+applying. Feature requests and short-video script approvals stay in their dedicated workflows.
+
+**Short-video series.** Read available series, styles, recurring characters and script assignments in the account context,
+then use `video_series_manage` through `propose_changes` to save a series (`field:"save"`, `target:0` to create or the
+series id to edit), attach an existing script (`field:"attach"`), or create a script for the series
+(`field:"create_script"`). Include only style assets, characters and script IDs from the same tenant. Creating a script
+queues a writer assignment after the owner approves; it does not publish a video.
+
 ## Parsing (contact collection) and audiences
 
 «Парсинг» in AI Worker is a web collection by the platform's collector: an audience with `source: web` that looks up
@@ -549,6 +583,7 @@ company contacts (phones, e-mails, messengers from public sites) or Telegram cha
   `apply_changes`. `audience_status` lists `generations` and compares two with `compare: [from, to]` (rows kept, added,
   removed); `audience_rows` reads an older one with `generation`; `audience_restore` (`field` = generation number) makes it
   current again — nothing is ever deleted.
+- **Share an audience (ADR 303).** `get_account()` includes `incoming_shares` and each audience's outgoing `shares`. Only an account owner may decide: propose `audience_share_decide` with `target` = share ID and `field` = `accept|decline|cancel`, show the audience name and row count, then call `apply_changes` only after that owner agrees. `accept` copies the shared snapshot into this tenant and may queue a copy job for a large list; `decline` applies only to an incoming offer, `cancel` only to your own pending offer. The server rechecks ownership and pending state at apply time. This action replaces the panel-only decision path; it does not send messages to the source account.
 - **Responsible persona (ADR 150, #AW-51).** A persona with the role «ответственный» (`get_account().personas[].role` =
   `overseer`, the panel's tab «Личности → Ответственные») owns one collection's result: after every finished round (and
   once when a running round stalls) it reads a compact packet — goal, verified / unverified / rejected rows with reasons,
@@ -822,6 +857,26 @@ absent secondary conditions do not reject a technically fitting item.
   order, so the templates live in one place for the owner's Codex and for AI Worker. The result is `answer`, `persona`,
   `sources_used` (`name`, `snippet`), `model`, `tokens`. It is sent to nobody and not kept as a chat; it counts against the
   account's AI token limit, at most 30 calls a minute. Check the facts and links in `answer` before giving it to the owner.
+- **Lead autopilot pending step.** Read the lead-autopilot context first. To decide one enrollment event, propose
+  `lead_sequence_item_decide` with `target` equal to the enrollment id, `field` `send`, `approve`, or `skip`,
+  and `payload.item_id` from that event. Include `reply` only when changing the response. Always wait for the owner
+  to approve with `apply_changes`; skip does not send. A draft-only stage saves a draft for manual publication and
+  never sends through this action. Tenant, current event, stage mode, and item status are checked again on apply.
+- **Lead autopilot enrollment.** For one enrollment, propose `lead_sequence_enrollment_decide` with its id as
+  `target` and `field` `pause|resume|stop|complete|reconcile`. For complete pass the explicit outcome
+  `meeting_booked|won|lost|not_fit|other`; for reconcile pass `sent|not_sent`. Apply is owner-only and rechecks
+  tenant ownership. Resume may queue the next due event; reconcile records the owner's stated outcome.
+- **Competitor directory.** To remove one competitor, read its tenant-scoped list entry and propose
+  `competitor_manage` with its id as `target` and `field=delete`; wait for owner approval before apply.
+- **Platform profile registry.** To forget one saved platform profile, use `channel_account_registry_manage`,
+  `field=forget`, and its exact registry id in `value`. This removes only the saved registry row, not the social
+  account itself; confirm with the owner and rely on tenant and owner revalidation during apply.
+- **Moderation decisions.** Read `comment_moderation` first. Propose `moderation_decision` with `target` equal to the
+  queue row's `source_id`, `source_type` from that row (`automation_item` or `dialog_draft`), and `field` `approve`,
+  `skip`, `dismiss`, `restore`, `prepare`, `revise`, `object` or `reply_more`. Approve and reply_more can queue a reply;
+  both run only after the owner accepts the proposal and `apply_changes`. Dismiss/restore change queue visibility only.
+  TikTok likes and follows use `moderation_social_action` after confirmation. The server rechecks tenant ownership and
+  current queue status at apply. See `references/wizard-actions.md` for payload fields.
 - **Platform persona answer reviews.** The system resolves review findings itself. A finding with concrete evidence in the
   logged request, context or answer is applied to the persona instruction through the normal revision history and can be
   restored; a doubtful or irrelevant finding is closed with an internal reason. Translation, classification and detector
@@ -857,7 +912,7 @@ absent secondary conditions do not reject a technically fitting item.
 ## Events straight to your Claude or Codex (AI agents)
 
 MCP cannot wake an idle Claude Code or Codex, so AI Worker has **routes** (panel → «Задания ИИ-сотрудникам» → «ИИ-агенты»,
-or `propose_changes` with `agent_route_create` / `agent_route_update` / `agent_route_pause`) and a small listener on the
+or `propose_changes` with `agent_route_create` / `agent_route_update` / `agent_route_pause` / `agent_route_delete`) and a small listener on the
 owner's computer: `scripts/aiworker-listen.mjs` next to this file (Node 18+, no dependencies; also at
 https://kra.name/skills/aiworker-listen.mjs). Events of a route come from its own address (a CRM or a form posts JSON to
 it; the address is shown only in the panel — never ask for it or print it), from a task step `{"op": "agent", "route":
@@ -871,6 +926,10 @@ A route has an agent (`claude` | `codex`), a session mode and the owner's instru
 - `new` — a fresh headless run per event (`claude -p`, `codex exec -`).
 
 **Scheduled tasks.** On the «ИИ-агенты» page the owner can create up to 20 scheduled tasks per account, each bound to a route. Read them with `agent_schedules`; create, edit, pause/resume or delete through `propose_changes` (`agent_schedule_create`, `agent_schedule_update`, `agent_schedule_pause`, `agent_schedule_delete`) and `apply_changes` only after the owner agrees. A daily schedule has `cadence: "daily"`, `local_time: "09:00"` and ISO weekdays `1` (Monday) through `7` (Sunday); an interval schedule has `cadence: "hours"` and `every_hours: 1..24`. The timezone is the account default. A due task creates one `schedule` event with its schedule prompt as the owner's instruction and `period_from` / `period_to`; missed slots collapse to one send and a paused route skips due work. «Отправить сейчас» sends a test event without moving the schedule window.
+
+For a single AI-employee dialog, set the recipient language with `propose_changes` type `dialog_reply_language`, target the conversation ID from `get_account.dialogs`, and use value `inherit`, `auto`, or a supported language code. `inherit` returns to the account/channel setting; `auto` follows the conversation language. Apply only after the owner confirms.
+
+To remove an agent route, use `propose_changes` with `agent_route_delete` and the route ID from `agent_routes`, then `apply_changes` after the owner confirms. The route and its queued events are removed together. Rotating the event address remains a panel-only action because the new secret is shown only once and must not be exposed to the assistant.
 
 **Live (Claude Code).** When the owner says «слушай события AI Worker маршрута orders» / "listen to AI Worker events of
 route orders": check the key is set without printing it (`[ -n "$AIWORKER_API_KEY" ] && echo set`), then start with the
